@@ -1,4 +1,7 @@
 import { saveData, loadData } from './storage.js';
+import { generateId } from './id.js';
+
+const CONTENT_SAVE_DELAY = 400;
 
 class DocumentManager {
     constructor() {
@@ -6,6 +9,15 @@ class DocumentManager {
         this.documentsOverlay = document.querySelector('.documents-overlay');
         // Store original positions for documents that are repositioned when expanded
         this.originalPositions = {};
+        this.pendingSaveTimer = null;
+
+        window.addEventListener('pagehide', () => this.flushPendingSave());
+        window.addEventListener('beforeunload', () => this.flushPendingSave());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                this.flushPendingSave();
+            }
+        });
     }
 
     /**
@@ -32,7 +44,7 @@ class DocumentManager {
         const posY = y !== undefined ? y - (docHeight / 2) : scrollY + (viewportHeight - docHeight) / 2;
         
         const newDocument = {
-            id: Date.now().toString(),
+            id: generateId('document'),
             title: 'UNTITLED DOCUMENT',
             content: '',
             timestamp: new Date().toISOString(),
@@ -125,7 +137,7 @@ class DocumentManager {
         const doc = this.documents.find(d => d.id === id);
         if (doc) {
             doc.content = processedContent;
-            this.saveDocuments();
+            this.scheduleDocumentsSave();
         }
     }
 
@@ -138,7 +150,7 @@ class DocumentManager {
         const doc = this.documents.find(d => d.id === id);
         if (doc) {
             doc.content = content;
-            this.saveDocuments();
+            this.scheduleDocumentsSave();
         }
     }
 
@@ -316,6 +328,34 @@ class DocumentManager {
      * Save documents to localStorage
      */
     saveDocuments() {
+        this.clearPendingSave();
+        this.persistDocuments();
+    }
+
+    scheduleDocumentsSave() {
+        this.clearPendingSave();
+        this.pendingSaveTimer = setTimeout(() => {
+            this.pendingSaveTimer = null;
+            this.persistDocuments();
+        }, CONTENT_SAVE_DELAY);
+    }
+
+    flushPendingSave() {
+        if (!this.pendingSaveTimer) return;
+
+        clearTimeout(this.pendingSaveTimer);
+        this.pendingSaveTimer = null;
+        this.persistDocuments();
+    }
+
+    clearPendingSave() {
+        if (this.pendingSaveTimer) {
+            clearTimeout(this.pendingSaveTimer);
+            this.pendingSaveTimer = null;
+        }
+    }
+
+    persistDocuments() {
         saveData('matrix-documents', this.documents);
     }
 
@@ -440,6 +480,10 @@ class DocumentManager {
                 this.updateDocumentContentWithReplacements(docId, e.target.value, e.target);
                 // Adjust height on input
                 this.adjustTextareaHeight(e.target);
+            });
+
+            textarea.addEventListener('blur', () => {
+                this.flushPendingSave();
             });
 
             // Prevent task input focus when clicking textarea

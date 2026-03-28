@@ -1,4 +1,5 @@
 import { saveData, loadData } from './storage.js';
+import { generateId } from './id.js';
 
 class TaskManager {
     constructor() {
@@ -7,6 +8,7 @@ class TaskManager {
         
         // Clean up any existing empty tasks
         this.cleanupEmptyTasks();
+        this.ensureCurrentTaskIsValid();
     }
 
     /**
@@ -33,7 +35,7 @@ class TaskManager {
         }
 
         const task = {
-            id: Date.now().toString(),
+            id: generateId('task'),
             text: text.toUpperCase(),
             completed: false,
             category,
@@ -77,10 +79,14 @@ class TaskManager {
     /**
      * Deletes a task by ID
      * @param {string} id - Task ID
+     * @returns {object|null} - The deleted task, if found
      */
     deleteTask(id) {
+        const deletedTask = this.tasks.find(task => task.id === id) || null;
         this.tasks = this.tasks.filter(task => task.id !== id);
+        this.ensureCurrentTaskIsValid();
         this.saveTasks();
+        return deletedTask;
     }
 
     /**
@@ -98,19 +104,19 @@ class TaskManager {
 
     /**
      * Clears all completed tasks
-     * @returns {string[]} - IDs of the cleared tasks
+     * @returns {object[]} - Cleared task snapshots
      */
     clearCompleted() {
-        // Store the IDs of completed tasks before removing them
-        const completedTaskIds = this.tasks
+        const completedTasks = this.tasks
             .filter(task => task.completed)
-            .map(task => task.id);
+            .map(task => ({ ...task }));
         
         // Remove completed tasks from the tasks array
         this.tasks = this.tasks.filter(task => !task.completed);
+        this.ensureCurrentTaskIsValid();
         this.saveTasks();
         
-        return completedTaskIds;
+        return completedTasks;
     }
 
     /**
@@ -226,7 +232,17 @@ class TaskManager {
         
         if (this.tasks.length !== originalLength) {
             console.log(`Cleaned up ${originalLength - this.tasks.length} empty tasks`);
+            this.ensureCurrentTaskIsValid();
             saveData('matrix-tasks', this.tasks);
+        }
+    }
+
+    /**
+     * Clears the current task pointer if it no longer references an existing task
+     */
+    ensureCurrentTaskIsValid() {
+        if (this.currentTaskId !== null && !this.tasks.some(task => task.id === this.currentTaskId)) {
+            this.setCurrentTask(null);
         }
     }
 }

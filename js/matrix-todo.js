@@ -4,12 +4,14 @@ import TaskManager from './task-manager.js';
 import NotesManager from './notes-manager.js';
 import DiagramManager from './diagram-manager.js';
 import DocumentManager from './document-manager.js';
+import ActivityLogManager from './activity-log.js';
 import { saveData, loadData } from './storage.js';
 
 class MatrixTodo {
     constructor() {
         // Initialize Managers
         this.taskManager = new TaskManager();
+        this.activityLogManager = new ActivityLogManager();
         this.notesManager = new NotesManager();
         this.diagramManager = new DiagramManager();
         this.documentManager = new DocumentManager();
@@ -165,18 +167,6 @@ class MatrixTodo {
             console.error('What\'s New button not found!');
         }
 
-        // Initialize task history
-        this.taskHistory = {};
-        const savedHistory = loadData('matrix-tasks-history', null);
-        if (savedHistory) {
-            try {
-                this.taskHistory = savedHistory;
-            } catch (e) {
-                console.error('Error parsing task history:', e);
-                this.taskHistory = {};
-            }
-        }
-        
         // Initialize Settings Modal
         this.settingsModal = new SettingsModal(this);
 
@@ -533,7 +523,16 @@ class MatrixTodo {
     }
 
     setCurrentTask(taskId) {
+        const previousTaskId = this.taskManager.currentTaskId;
+        const previousTask = previousTaskId
+            ? this.taskManager.tasks.find(task => task.id === previousTaskId) || null
+            : null;
+
         this.taskManager.setCurrentTask(taskId);
+        const nextTaskId = this.taskManager.currentTaskId;
+        const nextTask = nextTaskId
+            ? this.taskManager.tasks.find(task => task.id === nextTaskId) || null
+            : null;
         
         // Keep the smooth animation by toggling classes
         const currentTask = this.taskList.querySelector('.current-task');
@@ -547,12 +546,28 @@ class MatrixTodo {
                 clickedTask.classList.add('current-task');
             }
         }
+
+        if (previousTaskId === nextTaskId) {
+            return;
+        }
+
+        if (previousTask) {
+            this.activityLogManager.logTaskEvent('cleared_current', previousTask, {
+                nextCurrentTaskId: nextTaskId,
+                reason: nextTaskId ? 'switched_current_task' : 'unset_current_task'
+            });
+        }
+
+        if (nextTask) {
+            this.activityLogManager.logTaskEvent('set_current', nextTask, {
+                previousCurrentTaskId: previousTaskId
+            });
+        }
     }
 
     addTask(text) {
         const task = this.taskManager.addTask(text);
-        
-        this.settingsModal.addToHistory(task);
+        this.activityLogManager.logTaskEvent('added', task, {}, task.timestamp);
 
         if (this.isGlobalEnabled) {
             this.sandbox.contentWindow.postMessage({ type: "addTask", task }, "*");
@@ -562,9 +577,26 @@ class MatrixTodo {
     }
 
     toggleTask(id) {
+        const previousTask = this.taskManager.tasks.find(task => task.id === id) || null;
+        const previousCurrentTaskId = this.taskManager.currentTaskId;
         const updatedTask = this.taskManager.toggleTask(id);
         
         if (updatedTask) {
+            this.activityLogManager.logTaskEvent(updatedTask.completed ? 'completed' : 'uncompleted', updatedTask, {
+                previousCompleted: previousTask ? previousTask.completed : null,
+                nextCompleted: updatedTask.completed
+            });
+
+            if (
+                previousCurrentTaskId === id &&
+                updatedTask.completed &&
+                this.taskManager.currentTaskId === null
+            ) {
+                this.activityLogManager.logTaskEvent('cleared_current', updatedTask, {
+                    reason: 'task_completed'
+                });
+            }
+
             this.sandbox.contentWindow.postMessage({ 
                 type: "updateTask", 
                 task: updatedTask 
@@ -581,7 +613,21 @@ class MatrixTodo {
     }
 
     deleteTask(id) {
-        this.taskManager.deleteTask(id);
+        const previousCurrentTaskId = this.taskManager.currentTaskId;
+        const deletedTask = this.taskManager.deleteTask(id);
+
+        if (deletedTask) {
+            if (previousCurrentTaskId === deletedTask.id && this.taskManager.currentTaskId === null) {
+                this.activityLogManager.logTaskEvent('cleared_current', deletedTask, {
+                    reason: 'task_deleted'
+                });
+            }
+
+            this.activityLogManager.logTaskEvent('deleted', deletedTask, {
+                reason: 'single_delete'
+            });
+        }
+
         this.sandbox.contentWindow.postMessage({ type: "deleteTask", taskId: id }, "*");
         this.render();
     }
@@ -931,10 +977,24 @@ class MatrixTodo {
     }
 
     clearCompleted() {
-        const completedTaskIds = this.taskManager.clearCompleted();
+        const previousCurrentTaskId = this.taskManager.currentTaskId;
+        const completedTasks = this.taskManager.clearCompleted();
+
+        completedTasks.forEach(task => {
+            if (previousCurrentTaskId === task.id && this.taskManager.currentTaskId === null) {
+                this.activityLogManager.logTaskEvent('cleared_current', task, {
+                    reason: 'clear_completed'
+                });
+            }
+
+            this.activityLogManager.logTaskEvent('deleted', task, {
+                reason: 'clear_completed'
+            });
+        });
         
         // Send delete messages for all completed tasks
-        completedTaskIds.forEach(taskId => {
+        completedTasks.forEach(task => {
+            const taskId = task.id;
             this.sandbox.contentWindow.postMessage({ type: "deleteTask", taskId }, "*");
         });
         

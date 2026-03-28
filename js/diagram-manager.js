@@ -1,10 +1,14 @@
 import { saveData, loadData } from './storage.js';
+import { generateId } from './id.js';
+
+const CONTENT_SAVE_DELAY = 400;
 
 class DiagramManager {
     constructor() {
         this.entities = loadData('matrix-diagram-entities', []);
         this.connections = loadData('matrix-diagram-connections', []);
         this.diagramOverlay = document.querySelector('.diagram-overlay');
+        this.pendingStateSaveTimer = null;
         
         // Calculate the next entity ID based on existing entities
         this.nextEntityId = this.calculateNextEntityId();
@@ -34,6 +38,14 @@ class DiagramManager {
         
         // Initialize
         this.bindEvents();
+
+        window.addEventListener('pagehide', () => this.flushPendingStateSave());
+        window.addEventListener('beforeunload', () => this.flushPendingStateSave());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                this.flushPendingStateSave();
+            }
+        });
     }
     
     /**
@@ -93,6 +105,34 @@ class DiagramManager {
      * Save state to localStorage
      */
     saveState() {
+        this.clearPendingStateSave();
+        this.persistState();
+    }
+
+    scheduleStateSave() {
+        this.clearPendingStateSave();
+        this.pendingStateSaveTimer = setTimeout(() => {
+            this.pendingStateSaveTimer = null;
+            this.persistState();
+        }, CONTENT_SAVE_DELAY);
+    }
+
+    flushPendingStateSave() {
+        if (!this.pendingStateSaveTimer) return;
+
+        clearTimeout(this.pendingStateSaveTimer);
+        this.pendingStateSaveTimer = null;
+        this.persistState();
+    }
+
+    clearPendingStateSave() {
+        if (this.pendingStateSaveTimer) {
+            clearTimeout(this.pendingStateSaveTimer);
+            this.pendingStateSaveTimer = null;
+        }
+    }
+
+    persistState() {
         const cleanEntities = this.entities.map(entity => ({
             id: entity.id,
             type: entity.type,
@@ -270,6 +310,9 @@ class DiagramManager {
             this.updateEntityContent(entity.id, e.target.innerHTML);
             this.updateEntityTags(entity.id);
         });
+        content.addEventListener('blur', () => {
+            this.flushPendingStateSave();
+        });
         
         // Create tags container for floating tags
         const tagsContainer = document.createElement('div');
@@ -344,7 +387,7 @@ class DiagramManager {
         if (entity) {
             // Store the raw HTML content to preserve line breaks
             entity.content = content;
-            this.saveState();
+            this.scheduleStateSave();
             
             // Update the DOM element directly to avoid full re-render
             const entityElement = document.getElementById(entityId);
@@ -462,7 +505,7 @@ class DiagramManager {
         
         if (!connectionExists) {
             const connection = {
-                id: `conn-${Date.now()}`,
+                id: generateId('conn'),
                 source: sourceId,
                 target: targetId
             };
@@ -839,6 +882,9 @@ class DiagramManager {
                 // Use innerHTML to capture formatted content including line breaks
                 this.updateEntityContent(entityElement.id, e.target.innerHTML);
                 this.updateEntityTags(entityElement.id);
+            });
+            content.addEventListener('blur', () => {
+                this.flushPendingStateSave();
             });
             
             // Add explicit mousedown handler to the content to stop propagation

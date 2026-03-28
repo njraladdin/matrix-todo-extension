@@ -1,9 +1,21 @@
 import { saveData, loadData } from './storage.js';
+import { generateId } from './id.js';
+
+const CONTENT_SAVE_DELAY = 400;
 
 class NotesManager {
     constructor() {
         this.notes = loadData('matrix-notes', []);
         this.notesOverlay = document.querySelector('.notes-overlay');
+        this.pendingSaveTimer = null;
+
+        window.addEventListener('pagehide', () => this.flushPendingSave());
+        window.addEventListener('beforeunload', () => this.flushPendingSave());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                this.flushPendingSave();
+            }
+        });
     }
 
     /**
@@ -30,7 +42,7 @@ class NotesManager {
         const posY = y !== undefined ? y - (noteHeight / 2) : scrollY + (viewportHeight - noteHeight) / 2;
         
         const note = {
-            id: Date.now().toString(),
+            id: generateId('note'),
             content: '',
             timestamp: new Date().toISOString(),
             position: {
@@ -66,7 +78,7 @@ class NotesManager {
         const note = this.notes.find(n => n.id === id);
         if (note) {
             note.content = content;
-            this.saveNotes();
+            this.scheduleNotesSave();
         }
     }
 
@@ -87,6 +99,34 @@ class NotesManager {
      * Save notes to localStorage
      */
     saveNotes() {
+        this.clearPendingSave();
+        this.persistNotes();
+    }
+
+    scheduleNotesSave() {
+        this.clearPendingSave();
+        this.pendingSaveTimer = setTimeout(() => {
+            this.pendingSaveTimer = null;
+            this.persistNotes();
+        }, CONTENT_SAVE_DELAY);
+    }
+
+    flushPendingSave() {
+        if (!this.pendingSaveTimer) return;
+
+        clearTimeout(this.pendingSaveTimer);
+        this.pendingSaveTimer = null;
+        this.persistNotes();
+    }
+
+    clearPendingSave() {
+        if (this.pendingSaveTimer) {
+            clearTimeout(this.pendingSaveTimer);
+            this.pendingSaveTimer = null;
+        }
+    }
+
+    persistNotes() {
         saveData('matrix-notes', this.notes);
     }
 
@@ -176,6 +216,10 @@ class NotesManager {
                 this.updateNoteContent(noteId, e.target.value);
                 // Adjust height on input
                 adjustHeight(e.target);
+            });
+
+            textarea.addEventListener('blur', () => {
+                this.flushPendingSave();
             });
 
             // Prevent task input focus when clicking textarea

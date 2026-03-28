@@ -678,11 +678,142 @@ body::before {
     opacity: 0.8;
 }
 
+.settings-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0 10px;
+    border-top: 1px solid rgba(var(--matrix-green-rgb), 0.08);
+    background: transparent;
+    box-shadow: none;
+}
+
+.settings-card-copy {
+    min-width: 0;
+}
+
+.settings-card-title {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    opacity: 0.74;
+    margin-bottom: 4px;
+}
+
+.settings-card-description {
+    font-size: 10px;
+    line-height: 1.45;
+    letter-spacing: 0.6px;
+    opacity: 0.46;
+    text-shadow: none;
+    max-width: 340px;
+}
+
+.settings-action-button {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid rgba(var(--matrix-green-rgb), 0.18);
+    color: var(--matrix-green);
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 1.1px;
+    font-family: inherit;
+    transition: background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0.62;
+}
+
+.settings-action-button:hover {
+    background: rgba(var(--matrix-green-rgb), 0.04);
+    opacity: 1;
+    box-shadow: 0 0 6px rgba(var(--matrix-green-rgb), 0.05);
+}
+
+.settings-action-button:active {
+    background: rgba(var(--matrix-green-rgb), 0.08);
+}
+
+.settings-status {
+    margin-top: 6px;
+    min-height: 16px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    opacity: 0.42;
+    line-height: 1.4;
+}
+
+.settings-import-input {
+    width: 100%;
+    min-height: 120px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(var(--matrix-green-rgb), 0.12);
+    color: var(--matrix-green);
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 0.4px;
+    resize: vertical;
+    outline: none;
+    opacity: 0.72;
+}
+
+.settings-import-input:focus {
+    border-color: rgba(var(--matrix-green-rgb), 0.24);
+    background: rgba(var(--matrix-green-rgb), 0.03);
+    opacity: 0.92;
+}
+
+.settings-import-input::placeholder {
+    color: rgba(var(--matrix-green-rgb), 0.4);
+}
+
+.settings-import-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.settings-secondary-button {
+    background: transparent;
+    border: 1px solid rgba(var(--matrix-green-rgb), 0.1);
+    color: var(--matrix-green);
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-family: inherit;
+    opacity: 0.42;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.settings-secondary-button:hover {
+    background: rgba(var(--matrix-green-rgb), 0.03);
+    opacity: 0.75;
+}
+
 .history-container {
     flex: 1;
     overflow-y: auto;
     min-height: 0;
     max-height: 500px;
+}
+
+@media (max-width: 640px) {
+    .settings-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .settings-action-button,
+    .settings-secondary-button {
+        width: 100%;
+    }
+
+    .settings-import-actions {
+        flex-direction: column;
+    }
 }
 
 .history-day {
@@ -717,6 +848,21 @@ body::before {
 .history-time {
     opacity: 0.5;
     min-width: 60px;
+}
+
+.history-action {
+    min-width: 110px;
+    opacity: 0.7;
+    letter-spacing: 0.8px;
+}
+
+.history-task.event-set_current,
+.history-task.event-cleared_current {
+    opacity: 0.75;
+}
+
+.history-task.event-deleted {
+    opacity: 0.45;
 }
 
 .history-group {
@@ -1016,4 +1162,3 @@ body::before {
     opacity: 0.8;
     word-break: break-all;
 }
-

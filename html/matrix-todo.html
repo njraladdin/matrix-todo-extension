@@ -46,7 +46,42 @@
         </div>
 
         <div class="settings-section">
-            <h3>TASK HISTORY</h3>
+            <h3>DATA EXPORT</h3>
+            <div class="settings-card export-card">
+                <div class="settings-card-copy">
+                    <div class="settings-card-title">DOWNLOAD CONTENT EXPORT</div>
+                    <div class="settings-card-description">
+                        Export the meaningful content from your tasks, notes, documents, diagrams, and activity log as one LLM-friendly JSON file.
+                    </div>
+                </div>
+                <button class="settings-action-button download-data-button" type="button">DOWNLOAD JSON</button>
+            </div>
+            <div class="settings-status export-status"></div>
+        </div>
+
+        <div class="settings-section">
+            <h3>BULK IMPORT</h3>
+            <div class="settings-card import-card">
+                <div class="settings-card-copy">
+                    <div class="settings-card-title">PASTE JSON OBJECT OR ARRAY</div>
+                    <div class="settings-card-description">
+                        Paste tasks, notes, documents, diagrams, activity log data, or an older backup export and the app will detect the type automatically.
+                    </div>
+                </div>
+            </div>
+            <textarea
+                class="settings-import-input"
+                placeholder="PASTE JSON HERE"
+                spellcheck="false"></textarea>
+            <div class="settings-import-actions">
+                <button class="settings-action-button import-data-button" type="button">IMPORT JSON</button>
+                <button class="settings-secondary-button clear-import-button" type="button">CLEAR</button>
+            </div>
+            <div class="settings-status import-status"></div>
+        </div>
+
+        <div class="settings-section">
+            <h3>ACTIVITY HISTORY</h3>
             <div class="history-container"></div>
         </div>
     </div>
