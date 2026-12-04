@@ -1,26 +1,7 @@
-// Generic storage abstraction for saving/loading/removing data
-// Can be extended in the future for metrics, encryption, remote sync, etc.
+// Storage: localStorage is the source of truth on this device; signed-in users also get a cloud backup
+// (js/cloud.js), and other open new tabs hear about every change (see onExternalChange).
 
-const SANDBOX_IFRAME_ID = 'firebase-sandbox';
-const DEBOUNCE_DELAY = 5000; // 5 seconds
-const debounceTimers = {};
-
-function getSandboxWindow() {
-    const iframe = document.getElementById(SANDBOX_IFRAME_ID);
-    return iframe && iframe.contentWindow;
-}
-
-function debouncedSendToSandbox(key, value) {
-    if (debounceTimers[key]) {
-        clearTimeout(debounceTimers[key]);
-    }
-    debounceTimers[key] = setTimeout(() => {
-        const sandboxWindow = getSandboxWindow();
-        if (sandboxWindow) {
-            sandboxWindow.postMessage({ type: 'saveData', key, value }, '*');
-        }
-    }, DEBOUNCE_DELAY);
-}
+import { scheduleBackup } from './cloud.js';
 
 export function saveData(key, value) {
     try {
@@ -28,7 +9,7 @@ export function saveData(key, value) {
     } catch (e) {
         console.error('Error saving data to storage:', key, e);
     }
-    debouncedSendToSandbox(key, value);
+    scheduleBackup(key);
 }
 
 export function loadData(key, defaultValue = null) {
@@ -48,5 +29,27 @@ export function removeData(key) {
     } catch (e) {
         console.error('Error removing data from storage:', key, e);
     }
-    // Optionally, you could also notify the sandbox of removals if needed
-} 
+}
+
+// Another new tab (same extension) changed a key. The browser fires `storage` only in the *other* tabs, so this
+// is how each open tab keeps its in-memory copy current instead of later saving a stale copy over newer data.
+export function onExternalChange(handler) {
+    window.addEventListener('storage', (event) => {
+        if (event.storageArea !== localStorage || !event.key) return;
+        handler(event.key);
+    });
+}
+
+// Replace a list with what another tab saved, but keep this tab's version of the one item being edited right now
+// (typing wins over the other tab for that item only).
+export function mergeKeepingEdited(incoming, local, editingId) {
+    if (!Array.isArray(incoming)) return local;
+    if (!editingId) return incoming;
+    const mine = (local || []).find((item) => item && String(item.id) === String(editingId));
+    if (!mine) return incoming;
+    const at = incoming.findIndex((item) => item && String(item.id) === String(editingId));
+    if (at === -1) return [...incoming, mine];
+    const merged = incoming.slice();
+    merged[at] = mine;
+    return merged;
+}

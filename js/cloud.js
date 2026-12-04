@@ -1,0 +1,193 @@
+// cloud.js - Google sign-in, cloud backup/restore, and community tasks.
+//
+// Runs in the new tab page itself (no sandbox iframe): Firebase is bundled in js/vendor/firebase.js because MV3
+// forbids loading it from a CDN, and auth comes from `firebase/auth/web-extension` with a Google token from
+// chrome.identity (Firebase's documented path for extensions:
+// https://firebase.google.com/docs/auth/web/chrome-extension). Sign-in persists in the page's IndexedDB.
+//
+// Backup layout: users/{uid}/backup/{key} = { json, updatedAt }. One doc per key so no key's size limits another
+// (Firestore caps a doc at 1 MB); the value is stored as a JSON string so any shape round-trips exactly.
+
+import {
+    initializeApp, getAuth, onAuthStateChanged, signInWithCredential, signOut, GoogleAuthProvider,
+    getFirestore, collection, addDoc, query, where, getDocs, doc, setDoc, getDoc, serverTimestamp
+} from './vendor/firebase.js';
+
+const firebaseConfig = {
+    apiKey: 'AIzaSyDvXLsk1KYGNEB7Hd3mPsPHLT4aNbNVZ-c',
+    authDomain: 'matrix-todo-landing-page.firebaseapp.com',
+    projectId: 'matrix-todo-landing-page',
+    storageBucket: 'matrix-todo-landing-page.firebasestorage.app',
+    messagingSenderId: '663810537114',
+    appId: '1:663810537114:web:d592f28709dfad0503d123'
+};
+
+// What backup sends and restore brings back. The activity log and settings are left out on purpose: the log has no
+// size limit and restore never brought it back.
+export const BACKUP_KEYS = [
+    'matrix-tasks',
+    'matrix-notes',
+    'matrix-documents',
+    'matrix-diagram-entities',
+    'matrix-diagram-connections'
+];
+
+const BACKUP_DELAY = 5000;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+const listeners = { user: [], saved: [], error: [] };
+const emit = (kind, value) => listeners[kind].forEach((fn) => { try { fn(value); } catch (e) { console.error(e); } });
+
+export const onUserChange = (fn) => { listeners.user.push(fn); };
+export const onBackupSaved = (fn) => { listeners.saved.push(fn); };
+export const onBackupError = (fn) => { listeners.error.push(fn); };
+export const getCurrentUser = () => currentUser;
+
+const toPlainUser = (user) => user ? {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName,
+    photoURL: user.photoURL
+} : null;
+
+onAuthStateChanged(auth, (user) => {
+    const wasSignedOut = !currentUser;
+    currentUser = toPlainUser(user);
+    emit('user', currentUser);
+    // Anything changed while signed out (or before this tab knew the user) gets backed up once.
+    if (currentUser && wasSignedOut) BACKUP_KEYS.forEach(scheduleBackup);
+});
+
+// --- sign-in -----------------------------------------------------------------------------------------------
+
+function getGoogleToken(interactive) {
+    return new Promise((resolve, reject) => {
+        chrome.identity.getAuthToken({ interactive }, (result) => {
+            const err = chrome.runtime.lastError;
+            if (err) return reject(new Error(err.message));
+            // Chrome 105+ passes { token }, older versions pass the token string.
+            const token = typeof result === 'string' ? result : result && result.token;
+            if (!token) return reject(new Error('No token returned by Chrome.'));
+            resolve(token);
+        });
+    });
+}
+
+function removeCachedToken(token) {
+    return new Promise((resolve) => chrome.identity.removeCachedAuthToken({ token }, () => resolve()));
+}
+
+export async function signInWithGoogle() {
+    let token = await getGoogleToken(true);
+    try {
+        return toPlainUser((await signInWithCredential(auth, GoogleAuthProvider.credential(null, token))).user);
+    } catch (e) {
+        // A cached token Google has since revoked: drop it and ask once more.
+        if (e && e.code === 'auth/invalid-credential') {
+            await removeCachedToken(token);
+            token = await getGoogleToken(true);
+            return toPlainUser((await signInWithCredential(auth, GoogleAuthProvider.credential(null, token))).user);
+        }
+        throw e;
+    }
+}
+
+export async function signOutUser() {
+    Object.values(backupTimers).forEach(clearTimeout);
+    for (const key of Object.keys(backupTimers)) delete backupTimers[key];
+    await signOut(auth);
+    try {
+        const token = await getGoogleToken(false);
+        await removeCachedToken(token);
+    } catch (e) { /* no cached token: nothing to clear */ }
+}
+
+// --- backup ------------------------------------------------------------------------------------------------
+
+const backupTimers = {};
+
+// Called by storage.js on every save. Debounced per key; the value is read from localStorage when it's sent, so
+// whichever tab sends it, it's the newest data on this device, never a stale copy one tab held in memory.
+export function scheduleBackup(key) {
+    if (!BACKUP_KEYS.includes(key) || !currentUser) return;
+    clearTimeout(backupTimers[key]);
+    backupTimers[key] = setTimeout(() => {
+        delete backupTimers[key];
+        backupNow(key);
+    }, BACKUP_DELAY);
+}
+
+async function backupNow(key) {
+    const user = currentUser;
+    if (!user) return;
+    const json = localStorage.getItem(key);
+    if (json === null) return;
+    try {
+        await setDoc(doc(db, 'users', user.uid, 'backup', key), { json, updatedAt: serverTimestamp() });
+        emit('saved', { key, timestamp: Date.now() });
+    } catch (e) {
+        console.error('Cloud backup failed for', key, e);
+        emit('error', { key, message: describeBackupError(e, json) });
+    }
+}
+
+function describeBackupError(e, json) {
+    if (json && json.length > 900000) return 'Backup failed: this data is too large to save to the cloud (1 MB limit).';
+    if (e && e.code === 'permission-denied') return 'Backup failed: the cloud refused the save (permission denied).';
+    if (e && e.code === 'unavailable') return 'Backup failed: no connection. It will retry on your next change.';
+    return `Backup failed: ${(e && e.message) || e}`;
+}
+
+// --- restore -----------------------------------------------------------------------------------------------
+
+// Returns { key: value-or-null } for every backup key.
+export async function fetchBackup() {
+    const user = currentUser;
+    if (!user) throw new Error('Not signed in.');
+    const out = {};
+    await Promise.all(BACKUP_KEYS.map(async (key) => {
+        const snap = await getDoc(doc(db, 'users', user.uid, 'backup', key));
+        let value = null;
+        if (snap.exists()) {
+            try { value = JSON.parse(snap.data().json); } catch (e) { value = null; }
+        }
+        out[key] = value;
+    }));
+    return out;
+}
+
+// --- community tasks (unchanged behaviour; whether to keep them is an open decision) ----------------------
+
+export async function addCommunityTask(task) {
+    try {
+        await addDoc(collection(db, 'tasks'), { ...task, timestamp: serverTimestamp() });
+    } catch (e) {
+        console.error('Error adding community task:', e);
+    }
+}
+
+export async function getTodaysCommunityTasks() {
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000);
+    const snapshot = await getDocs(query(
+        collection(db, 'tasks'),
+        where('timestamp', '>=', startOfDay),
+        where('timestamp', '<', endOfDay)
+    ));
+    const tasks = [];
+    snapshot.forEach((d) => {
+        const data = d.data();
+        tasks.push({
+            id: d.id,
+            text: data.text || '',
+            completed: data.completed || false,
+            timestamp: data.timestamp ? data.timestamp.toDate().getTime() : Date.now()
+        });
+    });
+    return tasks;
+}

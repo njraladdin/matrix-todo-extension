@@ -1,0 +1,12 @@
+{
+  "name": "matrix-todo-tab",
+  "private": true,
+  "description": "Dev tooling only. The extension itself has no build step; this only re-bundles Firebase into js/vendor/firebase.js.",
+  "scripts": {
+    "build:firebase": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=chrome110 --outfile=js/vendor/firebase.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.4.0"
+  }
+}

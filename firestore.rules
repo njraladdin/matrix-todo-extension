@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Firestore rules for project matrix-todo-landing-page. NOT deployed from here: the founder publishes them in the
+// Firebase console (Firestore > Rules), or with `firebase deploy --only firestore:rules`.
+// Replaces the open rules live since 2024-11-04 (`allow read, write: if true` on every document).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cloud backup: each signed-in user reads and writes only their own docs.
+    // users/{uid} is the old (pre-1.3) backup doc; users/{uid}/backup/{key} is the current layout.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /backup/{key} {
+        allow read, write: if request.auth != null && request.auth.uid == uid
+          && key in ['matrix-tasks', 'matrix-notes', 'matrix-documents',
+                     'matrix-diagram-entities', 'matrix-diagram-connections'];
+      }
+    }
+
+    // Community tasks: anyone can read them and add one; nobody can change or delete them from the extension.
+    // The shape matches TaskManager.addTask plus the server timestamp the extension sets.
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['id', 'text', 'completed', 'category', 'group', 'timestamp'])
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() <= 500
+                    && request.resource.data.timestamp == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

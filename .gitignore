@@ -8,3 +8,5 @@ __pycache__/
 
 research/tools/mixpanel/.env
 research/sources/mixpanel/data/
+node_modules/
+client_secret*.json

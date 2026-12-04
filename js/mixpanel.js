@@ -1,6 +1,6 @@
 // mixpanel.js - Mixpanel tracking for the new tab page.
 // Adapted from maxmemory/chrome-extension/js/background/mixpanel.js.
-// Event dictionary and caveats: research/sources/mixpanel/about_mixpanel.md
+// How to read the events: research/tools/mixpanel/README.md
 //
 // Rules: never send user content (task/note/document text) -- only shapes (lengths,
 // counts, flags). Analytics must never break the app: every path swallows its errors.

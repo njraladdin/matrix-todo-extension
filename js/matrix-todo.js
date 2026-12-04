@@ -5,8 +5,12 @@ import NotesManager from './notes-manager.js';
 import DiagramManager from './diagram-manager.js';
 import DocumentManager from './document-manager.js';
 import ActivityLogManager from './activity-log.js';
-import { saveData, loadData } from './storage.js';
+import { saveData, loadData, onExternalChange, mergeKeepingEdited } from './storage.js';
 import { trackEvent, identifyUser, resetUser, isFirstOpen } from './mixpanel.js';
+import {
+    BACKUP_KEYS, onUserChange, onBackupSaved, onBackupError, signInWithGoogle, signOutUser, fetchBackup,
+    addCommunityTask, getTodaysCommunityTasks
+} from './cloud.js';
 
 class MatrixTodo {
     constructor() {
@@ -91,30 +95,7 @@ class MatrixTodo {
         this.dragStartY = 0;
         this.lastAnimationFrame = null;
 
-        this.sandbox = document.getElementById('firebase-sandbox');
-        console.log("Found sandbox iframe:", this.sandbox);
-        
-        // Ensure sandbox is loaded before trying to use it
-
         this.globalTodosContainer = document.querySelector('.global-todos');
-        console.log("Setting up global todos container:", this.globalTodosContainer);
-        this.loadGlobalTodos();
-        
-        // Refresh global todos every 5 minutes
-        setInterval(() => this.loadGlobalTodos(), 5 * 60 * 1000);
-
-        console.log("🎯 Setting up message listener in main window");
-        window.addEventListener("message", (event) => {
-            console.log("📨 Main window received message:", event.data);
-            console.log("📨 Message origin:", event.origin);
-            
-            if (event.data.type === "globalTodosLoaded") {
-                console.log("📥 Received global todos:", event.data.tasks);
-                this.renderGlobalTodos(event.data.tasks);
-            } else if (event.data.type === "test") {
-                console.log("📥 Received test message:", event.data.message);
-            }
-        });
 
         this.globalToggle = document.getElementById('globalTodosToggle');
         this.isGlobalEnabled = loadData('globalTodosEnabled', true) !== false;
@@ -123,6 +104,9 @@ class MatrixTodo {
         if (!this.isGlobalEnabled) {
             this.globalTodosContainer.style.display = 'none';
         }
+        this.loadGlobalTodos();
+        // Refresh community tasks every 5 minutes
+        setInterval(() => this.loadGlobalTodos(), 5 * 60 * 1000);
 
         this.globalToggle.addEventListener('change', (e) => {
             this.isGlobalEnabled = e.target.checked;
@@ -203,6 +187,9 @@ class MatrixTodo {
         // Render initial document state
         this.documentManager.renderDocuments();
 
+        // Keep this tab current when another new tab saves (otherwise it later saves its stale copy over theirs)
+        onExternalChange((key) => this.applyStoredChange(key));
+
         // --- AUTH MODAL LOGIC ---
         this.authButton = document.querySelector('.footer-action[data-action="auth"]');
         this.authModal = document.querySelector('.auth-modal');
@@ -226,43 +213,22 @@ class MatrixTodo {
             }
         });
 
-        // Listen for auth state from sandbox
-        window.addEventListener('message', (event) => {
-            if (!event.data) return;
-            if (event.data.type === 'authState') {
-                this.currentUser = event.data.user;
-                if (this.currentUser) identifyUser(this.currentUser);
-                else if (localStorage.getItem('matrix-mp-user-id')) resetUser();
-                this.updateAuthUI();
-            } else if (event.data.type === 'authError') {
-                this.showAuthError(event.data.error);
-                trackEvent('Auth Error', { error: String(event.data.error || '').slice(0, 200) });
-            }
+        onUserChange((user) => {
+            const hadUser = Boolean(this.currentUser);
+            this.currentUser = user;
+            if (user) identifyUser(user);
+            else if (hadUser || localStorage.getItem('matrix-mp-user-id')) resetUser();
+            this.updateAuthUI();
         });
-        // Request current auth state on load
-        setTimeout(() => {
-            this.sandbox.contentWindow.postMessage({ type: 'getAuthState' }, '*');
-        }, 1000);
 
         // Update shortcut bar with user email if logged in
         this.updateAuthUI = () => {
             if (this.currentUser && this.currentUser.email) {
                 this.authButton.textContent = `[${this.currentUser.email}]`;
                 this.authButton.title = this.currentUser.email;
-                // Also show email at the bottom (attribution area)
-                if (!this.authUserEmail) {
-                    this.authUserEmail = document.createElement('span');
-                    this.authUserEmail.className = 'auth-user-email';
-                    document.querySelector('.shortcut-hint').appendChild(this.authUserEmail);
-                }
-                this.authUserEmail.textContent = this.currentUser.email;
             } else {
                 this.authButton.textContent = '[LOGIN/JOIN]';
                 this.authButton.title = '';
-                if (this.authUserEmail) {
-                    this.authUserEmail.remove();
-                    this.authUserEmail = null;
-                }
             }
             // Update modal content if open
             if (this.authModal.classList.contains('active')) {
@@ -288,23 +254,21 @@ class MatrixTodo {
             this.authModal.classList.remove('active');
         };
 
-        // Track last saved timestamp per key
+        // Last successful cloud save per key, and the last backup error (shown in the modal, not only the console)
         this.lastCloudSaveTimestamps = {};
-        // Listen for dataSaved and userData messages from sandbox
-        window.addEventListener('message', (event) => {
-            if (!event.data) return;
-            if (event.data.type === 'dataSaved') {
-                this.lastCloudSaveTimestamps[event.data.key] = event.data.timestamp;
-                // Optionally, force modal re-render if open
-                if (this.authModal.classList.contains('active')) {
-                    this.renderAuthModal();
-                }
-            } else if (event.data.type === 'userData') {
-                this.handleUserDataImport(event.data.key, event.data.value);
-            }
+        this.lastBackupError = null;
+        onBackupSaved(({ key, timestamp }) => {
+            this.lastCloudSaveTimestamps[key] = timestamp;
+            this.lastBackupError = null;
+            if (this.authModal.classList.contains('active')) this.renderAuthModal();
+        });
+        onBackupError(({ message }) => {
+            this.lastBackupError = message;
+            trackEvent('Backup Error', { error: String(message).slice(0, 200) }, { countsAsAction: false });
+            if (this.authModal.classList.contains('active')) this.renderAuthModal();
         });
 
-        // Helper for merging arrays of objects by id
+        // Merge arrays of objects by id; the cloud copy wins for ids both sides have
         this.mergeById = (localArr, cloudArr) => {
             if (!Array.isArray(localArr)) localArr = [];
             if (!Array.isArray(cloudArr)) cloudArr = [];
@@ -313,43 +277,40 @@ class MatrixTodo {
             for (const item of cloudArr) if (item && item.id) map.set(item.id, item);
             return Array.from(map.values());
         };
-        // Handle userData import responses
-        this._importKeysQueue = [];
-        this._importResults = {};
-        this.handleUserDataImport = (key, cloudValue) => {
-            this._importResults[key] = cloudValue;
-            // Wait for all keys
-            if (Object.keys(this._importResults).length === this._importKeysQueue.length) {
-                // Merge and save for each key
-                let importedAny = false;
-                for (const k of this._importKeysQueue) {
-                    const local = loadData(k, null);
-                    const cloud = this._importResults[k];
-                    let merged = null;
-                    if (Array.isArray(local) && Array.isArray(cloud)) {
-                        merged = this.mergeById(local, cloud);
-                    } else if (typeof local === 'object' && typeof cloud === 'object' && local && cloud) {
-                        merged = { ...cloud, ...local };
-                    } else {
-                        merged = cloud || local;
-                    }
-                    if (merged && JSON.stringify(merged) !== JSON.stringify(local)) {
-                        saveData(k, merged);
-                        importedAny = true;
-                    }
-                }
-                this._importKeysQueue = [];
-                this._importResults = {};
-                // Show success message
-                if (this.authContent) {
-                    const msg = document.createElement('div');
-                    msg.style.color = 'var(--matrix-green)';
-                    msg.style.marginTop = '12px';
-                    msg.style.textAlign = 'center';
-                    msg.textContent = importedAny ? '✅ Data imported and merged from cloud.' : 'No new data to import.';
-                    this.authContent.appendChild(msg);
+
+        this.importFromCloud = async () => {
+            const showResult = (text, isError = false) => {
+                if (!this.authContent) return;
+                const msg = document.createElement('div');
+                msg.style.color = isError ? '#ff5555' : 'var(--matrix-green)';
+                msg.style.marginTop = '12px';
+                msg.style.textAlign = 'center';
+                msg.textContent = text;
+                this.authContent.appendChild(msg);
+            };
+            let backup;
+            try {
+                backup = await fetchBackup();
+            } catch (e) {
+                showResult(`Import failed: ${e.message || e}`, true);
+                trackEvent('Cloud Import Result', { ok: false });
+                return;
+            }
+            const changedKeys = [];
+            for (const k of BACKUP_KEYS) {
+                const local = loadData(k, null);
+                const cloud = backup[k];
+                if (cloud === null || cloud === undefined) continue;
+                const merged = (Array.isArray(local) || Array.isArray(cloud)) ? this.mergeById(local, cloud) : cloud;
+                if (JSON.stringify(merged) !== JSON.stringify(local)) {
+                    saveData(k, merged);
+                    changedKeys.push(k);
                 }
             }
+            changedKeys.forEach((k) => this.applyStoredChange(k));
+            trackEvent('Cloud Import Result', { ok: true, imported_any: changedKeys.length > 0, keys: changedKeys.length });
+            this.renderAuthModal();
+            showResult(changedKeys.length ? '✅ Data imported and merged from cloud.' : 'No new data to import.');
         };
 
         this.renderAuthModal = () => {
@@ -359,9 +320,18 @@ class MatrixTodo {
                 // Show user info and logout
                 const info = document.createElement('div');
                 info.style.textAlign = 'center';
-                info.innerHTML = `<div style="margin-bottom:10px;">Signed in as <b>${this.currentUser.email}</b></div>`;
+                const signedInAs = document.createElement('div');
+                signedInAs.style.marginBottom = '10px';
+                signedInAs.append('Signed in as ');
+                const emailEl = document.createElement('b');
+                emailEl.textContent = this.currentUser.email || '';
+                signedInAs.appendChild(emailEl);
+                info.appendChild(signedInAs);
                 if (this.currentUser.displayName) {
-                    info.innerHTML += `<div style="margin-bottom:10px;">${this.currentUser.displayName}</div>`;
+                    const nameEl = document.createElement('div');
+                    nameEl.style.marginBottom = '10px';
+                    nameEl.textContent = this.currentUser.displayName;
+                    info.appendChild(nameEl);
                 }
                 this.authContent.appendChild(info);
                 // Show last saved timestamp if available
@@ -377,6 +347,15 @@ class MatrixTodo {
                     ts.textContent = `Data last saved to cloud: ${lastSaved}`;
                     this.authContent.appendChild(ts);
                 }
+                if (this.lastBackupError) {
+                    const errEl = document.createElement('div');
+                    errEl.style.textAlign = 'center';
+                    errEl.style.fontSize = '13px';
+                    errEl.style.color = '#ff5555';
+                    errEl.style.marginBottom = '10px';
+                    errEl.textContent = this.lastBackupError;
+                    this.authContent.appendChild(errEl);
+                }
                 // Import from cloud button
                 const importBtn = document.createElement('button');
                 importBtn.textContent = 'Import data from cloud';
@@ -390,19 +369,10 @@ class MatrixTodo {
                 importBtn.style.borderRadius = '4px';
                 importBtn.style.marginBottom = '12px';
                 importBtn.addEventListener('click', () => {
-                    // Keys to import/merge
-                    this._importKeysQueue = [
-                        'matrix-tasks',
-                        'matrix-notes',
-                        'matrix-documents',
-                        'matrix-diagram-entities',
-                        'matrix-diagram-connections'
-                    ];
-                    this._importResults = {};
                     trackEvent('Cloud Import Clicked');
-                    for (const k of this._importKeysQueue) {
-                        this.sandbox.contentWindow.postMessage({ type: 'getUserData', key: k }, '*');
-                    }
+                    importBtn.disabled = true;
+                    importBtn.textContent = 'Importing...';
+                    this.importFromCloud();
                 });
                 this.authContent.appendChild(importBtn);
                 // Logout button
@@ -417,8 +387,12 @@ class MatrixTodo {
                 logoutBtn.style.fontFamily = 'inherit';
                 logoutBtn.style.fontSize = '14px';
                 logoutBtn.style.borderRadius = '4px';
-                logoutBtn.addEventListener('click', () => {
-                    this.sandbox.contentWindow.postMessage({ type: 'logout' }, '*');
+                logoutBtn.addEventListener('click', async () => {
+                    try {
+                        await signOutUser();
+                    } catch (e) {
+                        this.showAuthError(e.message || String(e));
+                    }
                 });
                 this.authContent.appendChild(logoutBtn);
             } else {
@@ -441,14 +415,113 @@ class MatrixTodo {
                 loginBtn.style.fontFamily = 'inherit';
                 loginBtn.style.fontSize = '14px';
                 loginBtn.style.borderRadius = '4px';
-                loginBtn.addEventListener('click', () => {
+                loginBtn.addEventListener('click', async () => {
                     this.authContent.innerHTML = '<div style="color:var(--matrix-green);margin-top:10px;">Opening Google sign-in...</div>';
                     trackEvent('Login Clicked');
-                    this.sandbox.contentWindow.postMessage({ type: 'loginWithGoogle' }, '*');
+                    try {
+                        await signInWithGoogle();
+                        // onUserChange re-renders the modal as signed in
+                    } catch (e) {
+                        const message = (e && (e.message || e.code)) || String(e);
+                        console.error('Sign-in failed:', e);
+                        this.renderAuthModal();
+                        this.showAuthError(message);
+                        trackEvent('Auth Error', { error: String(message).slice(0, 200) });
+                    }
                 });
                 this.authContent.appendChild(loginBtn);
             }
         };
+    }
+
+    // The item being typed in right now, if any: which overlay it belongs to, and its id.
+    getEditingItem() {
+        const el = document.activeElement;
+        if (!el || !el.closest) return null;
+        const note = el.closest('.note-item');
+        if (note) return { key: 'matrix-notes', id: note.dataset.id };
+        const docEl = el.closest('.document-item');
+        if (docEl) return { key: 'matrix-documents', id: docEl.dataset.id };
+        const entity = el.closest('.diagram-entity');
+        if (entity) return { key: 'matrix-diagram-entities', id: entity.id };
+        return null;
+    }
+
+    // A key changed in localStorage underneath this tab (another new tab, or a cloud import): reload it into the
+    // manager that owns it and redraw. If the user is typing in an item of that list, keep this tab's version of
+    // that item and hold the redraw until they leave it, so no keystrokes or focus are lost.
+    applyStoredChange(key) {
+        const editing = this.getEditingItem();
+        const editingId = editing && editing.key === key ? editing.id : null;
+        const reload = (current, fallback = []) => mergeKeepingEdited(loadData(key, fallback), current, editingId);
+
+        switch (key) {
+            case 'matrix-tasks':
+                this.taskManager.tasks = reload(this.taskManager.tasks);
+                this.taskManager.ensureCurrentTaskIsValid();
+                this.render();
+                break;
+            case 'matrix-current-task':
+                this.taskManager.currentTaskId = loadData(key, null);
+                this.taskManager.ensureCurrentTaskIsValid();
+                this.render();
+                break;
+            case 'matrix-notes':
+                this.notesManager.notes = reload(this.notesManager.notes);
+                this.renderWhenNotEditing(key, () => this.notesManager.renderNotes());
+                break;
+            case 'matrix-documents':
+                this.documentManager.documents = reload(this.documentManager.documents);
+                this.renderWhenNotEditing(key, () => this.documentManager.renderDocuments());
+                break;
+            case 'matrix-diagram-entities':
+            case 'matrix-diagram-connections': {
+                const dm = this.diagramManager;
+                dm.entities = key === 'matrix-diagram-entities' ? reload(dm.entities) : dm.entities;
+                dm.connections = key === 'matrix-diagram-connections' ? loadData(key, []) : dm.connections;
+                dm.nextEntityId = dm.calculateNextEntityId();
+                this.renderWhenNotEditing('matrix-diagram-entities', () => dm.renderDiagram());
+                break;
+            }
+            case 'matrix-activity-log':
+                this.activityLogManager.events = this.activityLogManager.normalizeEvents(loadData(key, []));
+                break;
+            case 'globalTodosEnabled':
+                this.isGlobalEnabled = loadData(key, true) !== false;
+                this.globalToggle.checked = this.isGlobalEnabled;
+                this.globalTodosContainer.style.display = this.isGlobalEnabled ? 'block' : 'none';
+                break;
+            default:
+                break;
+        }
+    }
+
+    renderWhenNotEditing(key, render) {
+        const editing = this.getEditingItem();
+        if (!editing || editing.key !== key) {
+            render();
+            return;
+        }
+        this.pendingRenders = this.pendingRenders || {};
+        this.pendingRenders[key] = render;
+        if (this.pendingRenderListener) return;
+        this.pendingRenderListener = () => {
+            // Wait a tick: focus may be moving to another item in the same list.
+            setTimeout(() => {
+                const now = this.getEditingItem();
+                for (const [k, fn] of Object.entries(this.pendingRenders)) {
+                    if (!now || now.key !== k) {
+                        delete this.pendingRenders[k];
+                        fn();
+                    }
+                }
+                if (!Object.keys(this.pendingRenders).length) {
+                    document.removeEventListener('focusout', this.pendingRenderListener);
+                    this.pendingRenderListener = null;
+                }
+            }, 0);
+        };
+        document.addEventListener('focusout', this.pendingRenderListener);
     }
 
     initializeProgressBar() {
@@ -593,7 +666,7 @@ class MatrixTodo {
         });
 
         if (this.isGlobalEnabled) {
-            this.sandbox.contentWindow.postMessage({ type: "addTask", task }, "*");
+            addCommunityTask(task);
         }
         
         this.render();
@@ -623,11 +696,6 @@ class MatrixTodo {
                     reason: 'task_completed'
                 });
             }
-
-            this.sandbox.contentWindow.postMessage({ 
-                type: "updateTask", 
-                task: updatedTask 
-            }, "*");
         }
         
         // Update just the completed state without full re-render
@@ -656,7 +724,6 @@ class MatrixTodo {
             });
         }
 
-        this.sandbox.contentWindow.postMessage({ type: "deleteTask", taskId: id }, "*");
         this.render();
     }
 
@@ -874,36 +941,15 @@ class MatrixTodo {
         // Force a re-render to ensure consistent grouping
         this.render();
 
-        // Update task in Firebase if enabled
-        if (this.isGlobalEnabled && updatedTask) {
-            this.sandbox.contentWindow.postMessage({ 
-                type: "updateTask", 
-                task: updatedTask 
-            }, "*");
-        }
     }
 
-    loadGlobalTodos() {
+    async loadGlobalTodos() {
         if (!this.isGlobalEnabled) return;
-        
-        console.log("🚀 Requesting global todos...");
-        if (!this.sandbox) {
-            console.error("❌ Sandbox iframe not found!");
-            return;
+        try {
+            this.renderGlobalTodos(await getTodaysCommunityTasks());
+        } catch (error) {
+            console.error('Error loading community tasks:', error);
         }
-        
-        setTimeout(() => {
-            try {
-                console.log("📤 Sending getGlobalTodos request to sandbox");
-                this.sandbox.contentWindow.postMessage({
-                    type: "getGlobalTodos"
-                }, "*");
-                console.log("✅ Request sent to sandbox");
-            } catch (error) {
-                console.error("❌ Error sending request to sandbox:", error);
-                setTimeout(() => this.loadGlobalTodos(), 1000);
-            }
-        }, 1000);
     }
 
     renderGlobalTodos(tasks) {
@@ -1020,11 +1066,6 @@ class MatrixTodo {
             });
         });
         
-        // Send delete messages for all completed tasks
-        completedTasks.forEach(task => {
-            const taskId = task.id;
-            this.sandbox.contentWindow.postMessage({ type: "deleteTask", taskId }, "*");
-        });
         
         this.render();
     }
