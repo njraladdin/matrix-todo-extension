@@ -24,6 +24,10 @@ to pick, not a build.
 missing events in Mixpanel with the edit build, read the regulars' timelines two weeks after 1.3.0, and ask users
 only with the founder's go.
 
+**The working list is `desire_paths.md`** (like `../broken_promises/issues.md`): every path, its layer, its
+Mixpanel signal and its state. 1.4.0 ships a small version of each (`../../execution/2026-12-04-wide-release.plan.md`);
+the checkpoint two weeks after it picks the vein.
+
 ## Ledger
 
 | Claim | Status | Source |
