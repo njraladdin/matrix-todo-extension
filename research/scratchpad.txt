@@ -1,0 +1,23 @@
+Scratchpad: loose thoughts about how we work. Not decisions. Date each one; move it somewhere real once outcomes back it
+(friction_log.md, issues.md, a step file) or delete it if they don't.
+
+---
+
+2026-12-04 (founder): don't pre-plan the list of tickets; start ticketing the top item and let its scope show
+what gets folded in or split out.
+
+My first urge after the audit was to organize everything into a clear list, like maxmemory's releases.md, before
+building. What seemed to work better: just start ticketing the most important thing. Once a ticket exists it becomes
+clear what belongs with it and what doesn't. So the list of tickets isn't something we prepare ahead; we start and
+see what it includes / excludes. The project is small now, but I mean this for when it gets bigger or more complex.
+
+Status: a hunch, not yet backed by outcomes.
+First evidence: the sign-in ticket (execution/2026-12-04-sign-in.plan.md). Started from issues.md #1, it absorbed
+#3, #4, #6, #7, #8 and part of #10 (same code, or decisions that came up while scoping), and produced 2 new rows
+(#10 privacy policy, #11 smoke script). None of that grouping was visible from the audit list alone.
+What would confirm it: the build ships that scope without having to re-split it; the next ticket also finds its own
+edges quickly. What would refute it: a ticket that grows so wide it stalls, or two tickets that turn out to overlap.
+
+Claude's note: this is about grouping work into tickets, not about keeping lists at all. issues.md (what's broken)
+still earns its place: it's what you ticket *from*. And releases.md is a different thing from a plan: it records
+what already shipped and when, so it's worth adding at the first store release, not before.
