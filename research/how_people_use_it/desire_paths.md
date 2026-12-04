@@ -19,7 +19,8 @@ narrow on the best one (the "vein").
 | We can't see notes, documents, drags | Track them | 🔨 built in 1.4.0, not live yet |
 | We can't hear from anyone | A feedback box in the extension, saved to Firestore; replies to store reviews | 🔨 box built in 1.4.0; review replies posted 12-04 |
 | People put counts on tasks (game lists, sets) | Nothing yet: watch the flag | 👀 watching |
-| People use the shared wall socially | Nothing: watch | 👀 watching |
+| People use the shared wall socially | Nothing: watch (round 3 proposes reactions and an "invite a friend" button) | 👀 watching |
+| Newcomers type a site name as a task, looking for Chrome's search box | Nothing yet: round 3 proposes a "go to this site?" catch | ⚪ not started |
 
 🌱 vein (go narrow) · ✅ live, collecting · 🎫 ticketed · 🔨 built · 👀 watching · ⚪ not started · ✖ dead end
 
@@ -32,8 +33,9 @@ it and the founder table in the same commit. New rounds add rows here; broken th
 `issues.md`.*
 
 **Layers** (the founder's, 2026-12-04): **1** = broken on a path people already walk (fix it, and the path becomes
-clearer); **2** = an improvement inferred from the path; **3** = not tied to a path. Layer 3 is skipped for now
-except for tracking what's invisible.
+clearer); **2** = an improvement inferred from the path; **3** = not tied to a path. Layer 3 (exploration: the look,
+playing with others, what the tab is for) has its own experiment list in `round3_2026-12-04_exploration.md`; only
+the tracking of what's invisible is in 1.4.0.
 
 **How a row moves:** open → ticketed → live (collecting) → at the checkpoint: **vein** (go narrow), **keep**
 (useful, not the focus), or **dead end** (few take it, or those who do don't come back more).
@@ -55,7 +57,8 @@ share. Then read the takers' timelines one by one before deciding: counts this s
 | 8 | What we can't see: notes, documents, diagram, drags between groups | 3 (tracking only) | Everyone; round 1 only sees task adds with sharing on | Nothing to build; see it | `Task Moved {between_groups}`, `Note Opened/Edited`, `Document Opened/Edited` | ticketed | 1.4.0 ticket |
 | 9 | No way to hear from users | 3 | Everyone; no account, no email | Feedback form in Settings, saved to Firestore `feedback` (founder 12-04); store review replies | `Feedback Opened`, `Feedback Sent`; messages in the console | ticketed; review replies posted 12-04 | 1.4.0 ticket, piece H |
 | 10 | Counts on tasks: `(2)`, sets, quantities | 2 | 46 tasks, 24 people. The game collector (current) | A counter on a task | `Task Added.has_count` | watching | — |
-| 11 | The shared wall used socially: jokes, messages, role play | — | A handful; ~8% of tasks are tests or mashing | Nothing yet | `community_enabled` on `New Tab Opened`; `Anonymous Todos Toggled` | watching | — |
+| 11 | The shared wall used socially: jokes, messages, role play | — | A handful; ~8% of tasks are tests or mashing. Round 3: 23 tasks by ~17 people clearly written to others; one friend group (Jan 2025) chatted by name and signature, and the longest user kept addressing them for months | Round 3's reactions (T1) and invite button (T2) | `community_enabled` on `New Tab Opened`; `Anonymous Todos Toggled` | watching | `round3_2026-12-04_exploration.md` |
+| 12 | A site's name typed as a task (as if the box were Chrome's search bar) | 1 | 53 tasks, ~41 people, all in their first sitting; 1 seen on 5+ days | A "go to this site?" offer; maybe a search box | `Site Suggest Shown/Clicked` (to add) | open | `round3_2026-12-04_exploration.md`, J2 (`wall.py` section 4) |
 
 Sources: counts from `python -I research/how_people_use_it/signals.py research/sources/firestore/data/export-2026-12-03.json`;
 people from `round1_2026-12-04_individuals.md` (`profiles.py`).

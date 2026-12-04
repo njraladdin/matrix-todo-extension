@@ -24,6 +24,10 @@ to pick, not a build.
 missing events in Mixpanel with the edit build, read the regulars' timelines two weeks after 1.3.0, and ask users
 only with the founder's go.
 
+**Round 3 (exploration, layer 3):** a few people played with the shared wall, and the one lasting case was friends
+who already knew each other; strangers rarely overlap in time, so anything live between them would be empty. Vibe,
+customization and "organize or do" can't be read from the data; the round lists experiments for each.
+
 **The working list is `desire_paths.md`** (like `../broken_promises/issues.md`): every path, its layer, its
 Mixpanel signal and its state. 1.4.0 ships a small version of each (`../../execution/2026-12-04-wide-release.plan.md`);
 the checkpoint two weeks after it picks the vein.
@@ -51,7 +55,9 @@ the checkpoint two weeks after it picks the vein.
 |---|---|---|
 | 1 | Who uses it, read one person at a time; which desire paths show | `round1_2026-12-04_individuals.md` |
 | 2 | What it could become (four directions), and cheap experiments for more data | `round2_2026-12-04_directions_and_experiments.md` |
+| 3 | Exploration (layer 3): the wall, multiplayer, the look, organize or do; experiments for each | `round3_2026-12-04_exploration.md` |
 
 **Scripts** (all read the cached export, no Firestore reads, print no task text): `people.py` (sittings and likely
 people; `--dump DIR` writes text to a folder outside the repo for reading), `signals.py` (desire-path counts),
-`profiles.py` (the round's people, from `profiles.json` doc ids).
+`profiles.py` (the round's people, from `profiles.json` doc ids), `wall.py` (the shared wall: occupancy, tasks written
+to others, cross-person echoes, and what job people bring to the box; `--dump DIR` for reading by hand).
