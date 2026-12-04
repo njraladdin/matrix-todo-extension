@@ -1,16 +1,23 @@
 # Issues: the one list of what's broken
 
-## At a glance (updated 2026-12-04)
+## For the founder (updated 2026-12-04)
 
-- **In flight:** sign-in ticket (`execution/2026-12-04-sign-in.plan.md`), ready to build with the founder. Covers #1, #3, #4, #6, #7, #8, #10.
-- **Batch (next small-fixes build):** #2, #9
-- **Waiting on the founder:** #5 (community tasks: keep, fix or remove)
-- **Open:** #11
-- **Built, not released:** none · **Released:** none yet
+**0 of 11 fixed and live.** 🎫🎫🎫🎫🎫🎫🎫 🧺🧺 ❓ ⚪
 
-**One row per broken promise, in the order we'll work them.** Research rounds add rows. Whoever moves a row (ticket
-step, build step, a release) updates its *State* and the *At a glance* block in the same commit. This file answers
-"what's left" and "where are we": nobody should have to hold it in their head.
+✅ live · 🔨 built, not live yet · 🎫 in a ticket · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
+
+- **Now:** making Google sign-in and cloud backup work. Ready to build with you.
+- **Waiting on you:** whether community tasks stay, get fixed, or go.
+- **Next:** a handful of one-line fixes, including the missing Matrix background.
+
+---
+
+*Below this line is Claude's working detail: which issue sits in which ticket, states, sources. Whoever moves a row
+(ticket step, build step, a release) updates the row, then the progress line and the three lines above, in the same
+commit: one emoji per row, sorted by state (✅ 🔨 🎫 🧺 ❓ ⚪), plain words, no issue numbers.*
+
+**One row per broken promise, in the order we'll work them.** Research rounds add rows. This file answers "what's
+left" and "where are we": nobody should have to hold it in their head.
 
 **How a row moves:** open / decide → ticketed or batch → built → released → *Done*.
 - **open**: it's real (seen or reproduced) but nothing's decided.

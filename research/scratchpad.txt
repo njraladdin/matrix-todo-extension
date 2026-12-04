@@ -34,3 +34,6 @@ The ticket and build steps update both (lines added to ticket.md and build.md).
 Status: deferred, not decided. A separate tickets list earns its place when issues.md gets unwieldy, e.g. several
 tickets in flight at once, or one ticket covering so many rows that its progress can't be read from the rows. If
 the founder still has to ask "where are we", that's the signal.
+
+2026-12-04, later: the *At a glance* block above became a founder section (progress emoji + now / waiting on you /
+next, no issue numbers) above a divider. See friction_log.md entry 2.

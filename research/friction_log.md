@@ -36,3 +36,29 @@ index). Not earned at this size.
 **Used later?** *(open)* At the next "what's left" or "where are we", does the session answer from `issues.md`
 without re-auditing? Does a new research round add rows there instead of starting its own list? Does the founder get
 past "what do I do next" without stalling?
+
+---
+
+## 2. Dec 4: the tracker showed the founder Claude's bookkeeping
+
+**What we faced.** Asked for an at-a-glance status, we added an *At a glance* block to `issues.md` that listed issue
+numbers per state ("covers #1, #3, #4, #6, #7..."). The founder had to read and decode it. What he wanted was "how
+much of this is done", at a glance; which issue sits in which ticket is detail the agent needs, not him.
+
+**What we changed, and where:**
+
+| What | Kind | Where |
+|---|---|---|
+| A founder section at the top of `issues.md`: one progress line (done of total, one emoji per issue) and three plain lines: now, waiting on you, next. No issue numbers | system | `issues.md` |
+| A divider; everything below it is Claude's working detail (rows, ticket mapping, states, sources) | rule | `issues.md` |
+| Ticket and build steps update the founder section, not a numbers block | fix | `.agents/skills/steps/ticket.md`, `build.md` |
+
+Borrowed in spirit from maxmemory (*For the founder* on top, Claude's detail under it; emoji status keys from its
+`status.md` files), without a separate status file.
+
+**The general rule this suggests:** anything the founder reads at a glance is written in his words (progress,
+what's happening, what he owes), never in the agent's identifiers. If a file serves both, his part goes on top,
+above a line.
+
+**Used later?** *(open)* Next time he looks at `issues.md`, can he say where things stand from the top section alone,
+without asking or reading the table? Do the steps keep the emoji line in sync with the rows?
