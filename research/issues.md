@@ -4,21 +4,21 @@
 
 **3 of 13 fixed and live.** The rest of the build (1.3.0) is in store review since Dec 4; it goes ✅ when Chrome approves it.
 
-| Issue | Status |
-|---|---|
-| Cloud database open to anyone (read and write) | ✅ fixed: new rules published by you |
-| Privacy policy says no data leaves the device | ✅ fixed: new policy live |
-| Google sign-in blocked for anyone but test users | ✅ fixed: consent screen in production |
-| Google sign-in doesn't work | ⏳ in store review, tested by you |
-| Restoring from the cloud never brings data back | ⏳ in store review (backup confirmed; restore not tried by hand) |
-| Two open new tabs overwrite each other's changes | ⏳ in store review, tested by you |
-| Leftover test code runs on every new tab | ⏳ in store review |
-| Signed-in email shown unsafely | ⏳ in store review |
-| Usage tracking not released yet | ⏳ in store review |
-| Matrix background never shows | ⏳ in store review |
-| Community tasks: keep, fix or remove? | ❓ needs your call |
-| Background script is messy, asks for an extra permission | 🧺 small fix, queued |
-| No check before shipping catches broken builds | ⚪ not started |
+| Issue | Status | Ticket |
+|---|---|---|
+| Cloud database open to anyone (read and write) | ✅ fixed: new rules published by you | Sign-in & backup (1.3.0) |
+| Privacy policy says no data leaves the device | ✅ fixed: new policy live | Sign-in & backup (1.3.0) |
+| Google sign-in blocked for anyone but test users | ✅ fixed: consent screen in production | Sign-in & backup (1.3.0) |
+| Google sign-in doesn't work | ⏳ in store review, tested by you | Sign-in & backup (1.3.0) |
+| Restoring from the cloud never brings data back | ⏳ in store review (backup confirmed; restore not tried by hand) | Sign-in & backup (1.3.0) |
+| Two open new tabs overwrite each other's changes | ⏳ in store review, tested by you | Sign-in & backup (1.3.0) |
+| Leftover test code runs on every new tab | ⏳ in store review | Sign-in & backup (1.3.0) |
+| Signed-in email shown unsafely | ⏳ in store review | Sign-in & backup (1.3.0) |
+| Usage tracking not released yet | ⏳ in store review | Sign-in & backup (1.3.0) |
+| Matrix background never shows | ⏳ in store review | Sign-in & backup (1.3.0), folded in from small fixes |
+| Community tasks: keep, fix or remove? | ❓ needs your call | none yet |
+| Background script is messy, asks for an extra permission | 🧺 small fix, queued | Small fixes |
+| No check before shipping catches broken builds | ⚪ not started | none yet |
 
 ✅ live · ⏳ in store review · 🔨 built, not live yet · 🎫 ticketed · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
 
@@ -26,7 +26,8 @@
 
 *Below this line is Claude's working detail: which issue sits in which ticket, states, sources. Whoever moves a row
 (ticket step, build step, a release) updates the row, then the founder table above, in the same commit: one line per
-issue in plain words, sorted by state (✅ 🔨 🎫 🧺 ❓ ⚪), no issue numbers or ticket mapping.*
+issue in plain words, sorted by state (✅ ⏳ 🔨 🎫 🧺 ❓ ⚪), with the ticket's short plain name ("Sign-in & backup",
+"Small fixes", "none yet"), never issue numbers or file names.*
 
 **One row per broken promise, in the order we'll work them.** Research rounds add rows. This file answers "what's
 left" and "where are we": nobody should have to hold it in their head.
