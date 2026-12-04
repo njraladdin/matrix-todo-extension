@@ -2,19 +2,29 @@
 
 ## For the founder (updated 2026-12-04)
 
-**0 of 11 fixed and live.** 🎫🎫🎫🎫🎫🎫🎫 🧺🧺 ❓ ⚪
+**0 of 11 fixed and live.**
 
-✅ live · 🔨 built, not live yet · 🎫 in a ticket · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
+| Issue | Status |
+|---|---|
+| Google sign-in doesn't work | 🎫 ticketed |
+| Leftover test code runs on every new tab | 🎫 ticketed |
+| Signed-in email shown unsafely | 🎫 ticketed |
+| Restoring from the cloud never brings data back | 🎫 ticketed |
+| Two open new tabs overwrite each other's changes | 🎫 ticketed |
+| Usage tracking not released yet | 🎫 ticketed |
+| Privacy policy says no data leaves the device | 🎫 ticketed |
+| Matrix background never shows | 🧺 small fix, queued |
+| Background script is messy, asks for an extra permission | 🧺 small fix, queued |
+| Community tasks: keep, fix or remove? | ❓ needs your call |
+| No check before shipping catches broken builds | ⚪ not started |
 
-- **Now:** making Google sign-in and cloud backup work. Ready to build with you.
-- **Waiting on you:** whether community tasks stay, get fixed, or go.
-- **Next:** a handful of one-line fixes, including the missing Matrix background.
+✅ live · 🔨 built, not live yet · 🎫 ticketed · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
 
 ---
 
 *Below this line is Claude's working detail: which issue sits in which ticket, states, sources. Whoever moves a row
-(ticket step, build step, a release) updates the row, then the progress line and the three lines above, in the same
-commit: one emoji per row, sorted by state (✅ 🔨 🎫 🧺 ❓ ⚪), plain words, no issue numbers.*
+(ticket step, build step, a release) updates the row, then the founder table above, in the same commit: one line per
+issue in plain words, sorted by state (✅ 🔨 🎫 🧺 ❓ ⚪), no issue numbers or ticket mapping.*
 
 **One row per broken promise, in the order we'll work them.** Research rounds add rows. This file answers "what's
 left" and "where are we": nobody should have to hold it in their head.

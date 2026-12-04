@@ -60,5 +60,10 @@ Borrowed in spirit from maxmemory (*For the founder* on top, Claude's detail und
 what's happening, what he owes), never in the agent's identifiers. If a file serves both, his part goes on top,
 above a line.
 
+**Correction, same day (founder):** the emoji line plus now / waiting / next was too thin. He reads tables best and
+wants every item with its status; the now / waiting / next lines were things Claude had already handled, not things
+for him to track. Replaced with a table: one row per issue in plain words, a status emoji and word, plus the done
+count. So the rule is *his words and his granularity*: each item, not a summary of items.
+
 **Used later?** *(open)* Next time he looks at `issues.md`, can he say where things stand from the top section alone,
 without asking or reading the table? Do the steps keep the emoji line in sync with the rows?
