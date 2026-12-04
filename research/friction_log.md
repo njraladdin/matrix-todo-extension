@@ -70,3 +70,31 @@ read, right after the change, with nothing yet moving through the table.
 
 **Used later?** *(open)* Next time he looks at `issues.md`, can he say where things stand from the top section alone,
 without asking or reading the table? Do the steps keep the emoji line in sync with the rows?
+
+---
+
+## 3. Dec 4: the first release took several round trips
+
+**What we faced.** Getting 1.3.0 out needed steps in four places (Google Cloud consent screen, Firebase console, the
+store dashboard, the landing page), and they had a hidden order. The store's identity/storage justification fields
+only appear after a package with the new manifest is uploaded, so the founder couldn't fill the Privacy tab first.
+Claude's two outward steps (site deploy, store upload) were blocked by its permission mode until the founder said
+them in his own words. `firebase deploy` failed because the CLI is logged in as an account without access to the
+project. Brand verification and the 100-user cap looked like blockers and weren't.
+
+**What we changed, and where:**
+
+| What | Kind | Where |
+|---|---|---|
+| The release order: deploy policy → upload draft (`npm run release`) → fill Privacy tab → submit (`release:publish -- --confirm`) | how-to | `releases.md` header + the sign-in report's *How it ships* |
+| Store upload/status/submit from the command line, same service account as maxmemory | tool | `scripts/release.js`, `npm run release*` |
+| Landing page in this repo, deployable from here | system | `landing-page/` |
+| Firebase CLI account has no access; Hosting deploys go through the gcloud login | trap | `releases.md` row 12-04 13:33 |
+| A release is "in review" until `release:status` says PUBLISHED; the founder table shows ⏳ | rule | `issues.md` |
+
+**Not captured:** a release checklist file. One release isn't enough to know which steps repeat; the store/consent
+setup was one-time.
+
+**Used later?** *(open)* At the next release: does it go upload → Privacy tab → submit without the founder hitting the
+missing-fields wall? Does the session ask once, up front, for the outward steps ("deploy and upload?") instead of
+being blocked one at a time?
