@@ -2,18 +2,18 @@
 
 ## For the founder (updated 2026-12-04)
 
-**0 of 12 fixed and live.** Built today, waiting on your test and a store upload.
+**1 of 12 fixed and live.** Built and tested today; waiting on the privacy policy and a store upload.
 
 | Issue | Status |
 |---|---|
-| Google sign-in doesn't work | 🔨 built, needs your sign-in test |
-| Restoring from the cloud never brings data back | 🔨 built, needs your test |
-| Two open new tabs overwrite each other's changes | 🔨 built |
+| Cloud database open to anyone (read and write) | ✅ fixed: new rules published by you |
+| Google sign-in doesn't work | 🔨 built, tested by you |
+| Restoring from the cloud never brings data back | 🔨 built (backup confirmed; restore not tried by hand) |
+| Two open new tabs overwrite each other's changes | 🔨 built, tested by you |
 | Leftover test code runs on every new tab | 🔨 built |
 | Signed-in email shown unsafely | 🔨 built |
 | Usage tracking not released yet | 🔨 built |
 | Matrix background never shows | 🔨 built |
-| Cloud database open to anyone (read and write) | ❓ new rules written, you publish them |
 | Privacy policy says no data leaves the device | ❓ draft written, you edit and publish |
 | Community tasks: keep, fix or remove? | ❓ needs your call |
 | Background script is messy, asks for an extra permission | 🧺 small fix, queued |
@@ -43,7 +43,7 @@ left" and "where are we": nobody should have to hold it in their head.
 
 | # | Issue | Size | State | Where |
 |---|---|---|---|---|
-| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); real sign-in untested until founder adds the store key | `broken_promises/round1_2026-12-04_audit.md` §1 |
+| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); founder tested 12-04: sign-in, backup, stays signed in, two tabs pass; restore not tried by hand | `broken_promises/round1_2026-12-04_audit.md` §1 |
 | 2 | Matrix rain background never loads (wrong script path) | 1 line | built `02d0e93` (folded into sign-in build) | §2a |
 | 3 | Test Firestore queries + debug logging run on every new tab | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
 | 4 | Signed-in email inserted with `innerHTML` | 1 line | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
@@ -54,7 +54,7 @@ left" and "where are we": nobody should have to hold it in their head.
 | 9 | `background.js` copy-paste, `tabs` permission only for menu visibility | small | batch | §3 |
 | 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | draft in `../matrix-todo-landing-page/public/privacy-policy.html` (uncommitted, `FOUNDER:` comments); founder edits + deploys | `execution/2026-12-04-sign-in.plan.md` |
 | 11 | Same failure twice (#1, #2): a feature shipped without checking the released build. A small smoke script (load extension, fail on console errors/404s) would catch it | small | open | `execution/2026-12-04-sign-in.plan.md` *Has this happened before?* |
-| 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | `firestore.rules` written in `02d0e93`; founder publishes in console (release gate for sign-in) | sign-in report |
+| 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | released: rules published by founder 2026-12-04 | sign-in report |
 
 ## Done
 
