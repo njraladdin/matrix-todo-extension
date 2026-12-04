@@ -4,7 +4,7 @@ From `research/how_people_use_it/desire_paths.md` rows 11 (people play with stra
 (hunch: people want to share the tab with people they know). Reasoning and evidence:
 `research/how_people_use_it/round3_2026-12-04_exploration.md` (T1–T4, T2). Founder, 2026-12-04: start with the
 communication pair, a live chat ("not just play") and the invite click; a chat is the simplest test of talking.
-Written 2026-12-04. **Status: ticket only, nothing built.** Goes on top of 1.4.0 (built, not uploaded).
+Written 2026-12-04. **Status: built 2026-12-04 (commit `454559a`, 1.5.0), not published; report beside this file.** Goes on top of 1.4.0 (built, not uploaded).
 
 ## For the founder
 
@@ -116,3 +116,12 @@ Written in the thread with the founder present (the ticket step followed here, n
 (round 3). Not checked: whether `limitToLast` with the rules' read condition passes on the Rules API (piece F's
 test does that), and the read estimate, which is arithmetic from ~70 installs each opening the panel a few times a day (at most
 50 reads each), not a measurement.
+
+## Build notes (2026-12-04)
+
+Built in a project thread, the founder's six decisions taken at their defaults (he asked to build without answering
+them). Chunks: (1) Firebase bundle gains `orderBy`, `limitToLast`, `onSnapshot`, `getCountFromServer`; (2) `chat.js`
+panel, unread count, writing, hide/report, share-board popover, wired into `matrix-todo.js`; (3) an in-memory Firestore
+for the harness so the chat can be looked at; (4) rule, policy paragraph, What's New, README, version. Re-check: the
+sources hold; piece F's open question (does `limitToLast` pass the 2-day read rule) passes on the Firestore emulator
+(the client asks for 47 hours, for slow clocks). Decisions and evidence: `2026-12-04-communication.report.md`.
