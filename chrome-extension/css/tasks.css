@@ -331,3 +331,107 @@
     opacity: 0.6;
     animation: textPulse 5s infinite;  /* Slower 3s animation */
 } 
+/* 1.4.0: edit in place, sub-items, pin, empty headings, due-date hint */
+.task-edit-input,
+.subtask-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(var(--matrix-green-rgb), 0.4);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: uppercase;
+    outline: none;
+    width: 80%;
+    padding: 0;
+}
+
+.task-item.editing {
+    cursor: text;
+}
+
+.subtask-item {
+    position: relative;
+    margin-top: -8px;
+    padding-left: 28px;
+    font-size: 20px;
+    opacity: 0.85;
+    cursor: pointer;
+}
+
+.subtask-item::before {
+    content: '└';
+    position: absolute;
+    left: 8px;
+    opacity: 0.35;
+}
+
+.subtask-item.grouped-task {
+    margin-left: 12px;
+    padding-left: 40px;
+}
+
+.subtask-item.grouped-task::before {
+    left: 20px;
+}
+
+.subtask-item.completed span {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.subtask-item .delete-btn {
+    font-size: 18px;
+}
+
+.subtask-item:hover .delete-btn {
+    opacity: 1;
+}
+
+.pin-mark {
+    margin-left: 10px;
+    opacity: 0.5;
+    font-size: 0.7em;
+}
+
+.due-hint {
+    margin-left: 12px;
+    font-size: 0.45em;
+    letter-spacing: 1px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    text-decoration: none !important;
+}
+
+.task-item:hover .due-hint,
+.due-hint.clicked {
+    opacity: 0.6;
+}
+
+.due-hint-link {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.due-hint-x {
+    margin-left: 8px;
+    cursor: pointer;
+}
+
+.empty-group-hint {
+    margin: -12px 0 0 12px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(var(--matrix-green-rgb), 0.1);
+    font-size: 11px;
+    letter-spacing: 1px;
+    opacity: 0.3;
+}
+
+.empty-group-hint .delete-group-btn {
+    position: static;
+    opacity: 0.8;
+    margin-left: 8px;
+    transform: none;
+    font-size: 14px;
+    padding: 0 4px;
+}

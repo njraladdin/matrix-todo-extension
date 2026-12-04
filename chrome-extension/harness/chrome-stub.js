@@ -7,8 +7,11 @@
     const note = (kind, detail) => { log.push({ kind, detail, at: Date.now() }); };
 
     // ?reset=1 starts from an empty profile; ?seed=NAME loads harness/seeds/NAME.json into localStorage first.
-    if (params.has('reset') || params.has('seed')) localStorage.clear();
-    if (params.has('seed')) {
+    // Once per tab: a reload keeps what you did since (needed to check "survives reload").
+    const wanted = `${params.get('reset') || ''}|${params.get('seed') || ''}`;
+    const fresh = wanted !== '|' && sessionStorage.getItem('__harness_loaded') !== wanted;
+    if (fresh) { localStorage.clear(); sessionStorage.setItem('__harness_loaded', wanted); }
+    if (fresh && params.has('seed')) {
         const xhr = new XMLHttpRequest();
         xhr.open('GET', `/harness/seeds/${encodeURIComponent(params.get('seed'))}.json`, false); // before the page reads storage
         xhr.send();

@@ -23,15 +23,15 @@
 
 | Issue | Status |
 |---|---|
-| Anyone can download two years of community tasks | 🔨 new rules ready, waiting for you to publish |
-| Toggle says "show" but also shares your tasks; policy wording off | 🔨 built (policy waiting for your go to deploy) |
+| Anyone can download two years of community tasks | ✅ fixed: rules live (found live 12-04, ruleset updated 14:07 UTC) |
+| Toggle says "show" but also shares your tasks; policy wording off | 🔨 built, rides in 1.4.0 (policy deploys with 1.4.0's) |
 | Background script is messy, asks for an extra permission (moved in from small fixes) | 🔨 built |
 
 ### Ticket: Wide release (`2026-12-04-wide-release`) · release 1.4.0
 
 | Issue | Status |
 |---|---|
-| Groups with accents or non-Latin letters break, and so does "!URGENT" in capitals (found by the usage research) | 🎫 ticketed |
+| Groups with accents or non-Latin letters break, and so does "!URGENT" in capitals (found by the usage research) | 🔨 built, packaged; waits for 1.3.0's review to end |
 
 ### Not ticketed yet
 
@@ -78,7 +78,7 @@ left" and "where are we": nobody should have to hold it in their head.
 | 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | released: rules published by founder 2026-12-04 | sign-in report |
 
 | 13 | OAuth consent screen in Testing: only listed test users could sign in | — | released: in production 12-04 (founder) | `../releases.md` |
-| 14 | Task shortcuts fail silently: `#group` regex `/#([\w-]+)/` is ASCII-only (Chinese/Korean groups fail, accented names cut at the accent), the input hint `#<group_name>` gets typed with its brackets, `!urgent` is case-sensitive (`!URGENT` ignored), a number like `#2` mid-text becomes the group. 72 tasks, 41 likely people | small | ticketed: piece A of `../../execution/2026-12-04-wide-release.plan.md` (shared parser, used by add and edit) | `../how_people_use_it/round1_2026-12-04_individuals.md` *Tags that don't take* |
+| 14 | Task shortcuts fail silently: `#group` regex `/#([\w-]+)/` is ASCII-only (Chinese/Korean groups fail, accented names cut at the accent), the input hint `#<group_name>` gets typed with its brackets, `!urgent` is case-sensitive (`!URGENT` ignored), a number like `#2` mid-text becomes the group. 72 tasks, 41 likely people | small | built in 1.4.0 (piece A of `../../execution/2026-12-04-wide-release.plan.md`; report beside it) | `../how_people_use_it/round1_2026-12-04_individuals.md` *Tags that don't take* |
 
 Rows 1-4, 6-8: **released?** 1.3.0 submitted 12-04 13:35, `PENDING_REVIEW` (`npm run release:status`). Move them to *Done* once it's `PUBLISHED`.
 

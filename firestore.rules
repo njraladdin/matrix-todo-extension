@@ -31,5 +31,21 @@ service cloud.firestore {
                     && request.resource.data.timestamp == request.time;
       allow update, delete: if false;
     }
+
+    // Feedback from Settings (1.4.0): anyone can send one, nobody can read, change or delete them from outside.
+    // The founder reads them in the Firebase console. Shape matches sendFeedback in chrome-extension/js/cloud.js.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'contact', 'version', 'created'])
+                    && request.resource.data.keys().hasAll(['text', 'version', 'created'])
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 2000
+                    && request.resource.data.version is string
+                    && request.resource.data.version.size() <= 20
+                    && (!('contact' in request.resource.data)
+                        || (request.resource.data.contact is string && request.resource.data.contact.size() <= 200))
+                    && request.resource.data.created == request.time;
+      allow read, update, delete: if false;
+    }
   }
 }

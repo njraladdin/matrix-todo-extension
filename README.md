@@ -7,7 +7,9 @@ Chrome extension that replaces new tab page with a Matrix-themed todo list.
 ## Features
 
 - Local storage persistence, with optional Google sign-in and cloud backup
-- Priority tasks with `!urgent` tag
+- Priority tasks with `!urgent` tag, groups with `#group` (any alphabet)
+- Edit tasks in place, one level of sub-items, pinned tasks that come back each day, turn a task into a note
+- Feedback box in Settings
 - Progress tracking with visual bar
 - Community REALTIME tasks sharing: Toggle to view other users' tasks floating in the background, creating a sense of shared digital space and collective productivity
 - Interactive diagram with node connections for visualizing relationships
@@ -31,7 +33,8 @@ Visit [getmatrixtodo.web.app](https://getmatrixtodo.web.app) to install directly
 ## Usage
 
 - Type task and press Enter to add
-- Add `!urgent` for priority tasks
+- Add `!urgent` for priority tasks and `#group` to file a task under a group (`#group` alone starts an empty group)
+- Right-click a task: set as current, edit, add sub-item, pin, turn into note
 - Click task to complete
 - Hover to show delete button
 - Toggle "Share my tasks anonymously + show others'" (on by default) to share new tasks and see today's tasks from other users

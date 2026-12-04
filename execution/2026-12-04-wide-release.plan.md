@@ -3,7 +3,7 @@
 From `research/how_people_use_it/desire_paths.md` (rows 1–9). Founder, 2026-12-04: go wide first, even if a bit
 messy, to get the most data on which users are best; then go narrow on the best vein. Said yes to a feedback link,
 store-review replies (posted) and a "coming soon" due-date link; feedback as a form in the app, saved to Firestore.
-Written 2026-12-04. **Status: ready to build.**
+Written 2026-12-04. **Status: built 2026-12-04, packaged, not uploaded** (report: `2026-12-04-wide-release.report.md`).
 
 ## For the founder
 

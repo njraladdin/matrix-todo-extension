@@ -10,7 +10,7 @@ node chrome-extension/harness/serve.js
 
 Then open `http://localhost:5299/`. Query options:
 
-- `?reset=1`: start from an empty profile.
+- `?reset=1`: start from an empty profile (once per tab: reloading keeps what you did since; open a new tab or change the value, e.g. `?reset=2`, to start over).
 - `?seed=demo`: load `seeds/demo.json` (invented tasks with groups, urgent and done items). Add a seed file for a
   case you look at often.
 - `?community=1`: leave community tasks on (default off). Its Firestore traffic is still blocked.

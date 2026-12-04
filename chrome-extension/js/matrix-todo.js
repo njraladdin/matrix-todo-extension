@@ -1,6 +1,6 @@
 import WhatsNewModal from './whats-new-modal.js';
 import SettingsModal from './settings-modal.js';
-import TaskManager from './task-manager.js';
+import TaskManager, { shapeFlags, localDay } from './task-manager.js';
 import NotesManager from './notes-manager.js';
 import DiagramManager from './diagram-manager.js';
 import DocumentManager from './document-manager.js';
@@ -12,6 +12,31 @@ import {
     addCommunityTask, getTodaysCommunityTasks
 } from './cloud.js';
 
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Small, non-cryptographic hash: lets "same text as an earlier day" be checked without storing the text again.
+const textHash = (text) => {
+    let h = 0x811c9dc5;
+    for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36);
+};
+
+// 0..1, how alike two short strings are (1 - edit distance / longer length).
+const similarity = (a, b) => {
+    if (a === b) return 1;
+    if (!a.length || !b.length) return 0;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++) {
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+    }
+    return 1 - prev[b.length] / Math.max(a.length, b.length);
+};
+
 class MatrixTodo {
     constructor() {
         // Initialize Managers
@@ -20,6 +45,12 @@ class MatrixTodo {
         this.notesManager = new NotesManager();
         this.diagramManager = new DiagramManager();
         this.documentManager = new DocumentManager();
+
+        // Pinned tasks come back unticked on the first new tab of each day
+        const pinnedReset = this.taskManager.resetPinnedTasks();
+        if (pinnedReset) trackEvent('Pinned Task Reset', { count: pinnedReset });
+        this.recentTexts = []; // { text, at }: added or deleted in this tab in the last few minutes (retype check)
+        this.seenItems = new Set(); // notes/documents opened or edited in this tab (tracked once each)
         
         this.taskInput = document.querySelector('.task-input');
         this.taskList = document.querySelector('.task-list');
@@ -164,6 +195,15 @@ class MatrixTodo {
 
         // Initialize Settings Modal
         this.settingsModal = new SettingsModal(this);
+
+        // What's New → SEND FEEDBACK opens the feedback box in Settings
+        document.querySelector('.updates-popup')?.addEventListener('click', (e) => {
+            if (!e.target.closest('.open-feedback')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            document.querySelector('.updates-popup').classList.remove('active');
+            this.settingsModal.openFeedback('whats_new');
+        });
 
         // Add new property for suggestions dropdown
         this.suggestionsDropdown = document.createElement('div');
@@ -439,6 +479,7 @@ class MatrixTodo {
     getEditingItem() {
         const el = document.activeElement;
         if (!el || !el.closest) return null;
+        if (el.matches('.task-edit-input, .subtask-input')) return { key: 'matrix-tasks', id: el.dataset.id };
         const note = el.closest('.note-item');
         if (note) return { key: 'matrix-notes', id: note.dataset.id };
         const docEl = el.closest('.document-item');
@@ -460,7 +501,7 @@ class MatrixTodo {
             case 'matrix-tasks':
                 this.taskManager.tasks = reload(this.taskManager.tasks);
                 this.taskManager.ensureCurrentTaskIsValid();
-                this.render();
+                this.renderWhenNotEditing(key, () => this.render());
                 break;
             case 'matrix-current-task':
                 this.taskManager.currentTaskId = loadData(key, null);
@@ -545,17 +586,66 @@ class MatrixTodo {
         });
 
         this.taskList.addEventListener('click', (e) => {
+            if (e.target.closest('.task-edit-input, .subtask-input')) {
+                e.stopPropagation();
+                return;
+            }
+            const subItem = e.target.closest('.subtask-item');
+            if (subItem && subItem.dataset.subId) {
+                e.stopPropagation();
+                if (e.target.classList.contains('delete-btn')) {
+                    this.taskManager.deleteSubtask(subItem.dataset.parent, subItem.dataset.subId);
+                    this.render();
+                } else {
+                    this.taskManager.toggleSubtask(subItem.dataset.parent, subItem.dataset.subId);
+                    subItem.classList.toggle('completed');
+                }
+                return;
+            }
+            const groupDelete = e.target.closest('.delete-group-btn');
+            if (groupDelete) {
+                e.stopPropagation();
+                this.taskManager.deleteTask(groupDelete.dataset.id);
+                this.render();
+                return;
+            }
             const taskItem = e.target.closest('.task-item');
             if (!taskItem) return;
 
             // Stop event propagation to prevent document.body click handler
             e.stopPropagation();
 
-            if (e.target.classList.contains('delete-btn')) {
+            if (e.target.closest('.due-hint-x')) {
+                this.taskManager.setDueHint(taskItem.dataset.id, 'dismissed');
+                trackEvent('Due Date Hint Dismissed');
+                this.render();
+            } else if (e.target.closest('.due-hint-link')) {
+                this.clickDueHint(taskItem.dataset.id, e.target.closest('.due-hint'));
+            } else if (e.target.classList.contains('delete-btn')) {
                 this.deleteTask(taskItem.dataset.id);
             } else {
                 this.toggleTask(taskItem.dataset.id);
             }
+        });
+
+        // Notes and documents: is either opened or typed in at all? Once per item per tab, never the content.
+        const seenOnce = (kind, el) => {
+            const key = `${kind}:${el.dataset.id || ''}`;
+            if (this.seenItems.has(key)) return false;
+            this.seenItems.add(key);
+            return true;
+        };
+        document.addEventListener('focusin', (e) => {
+            const note = e.target.closest && e.target.closest('.note-item');
+            const docEl = e.target.closest && e.target.closest('.document-item');
+            if (note && seenOnce('note-open', note)) trackEvent('Note Opened');
+            if (docEl && seenOnce('doc-open', docEl)) trackEvent('Document Opened');
+        });
+        document.addEventListener('input', (e) => {
+            const note = e.target.closest && e.target.closest('.note-item');
+            const docEl = e.target.closest && e.target.closest('.document-item');
+            if (note && seenOnce('note-edit', note)) trackEvent('Note Edited');
+            if (docEl && seenOnce('doc-edit', docEl)) trackEvent('Document Edited');
         });
 
         this.bindContextMenu();
@@ -573,33 +663,44 @@ class MatrixTodo {
             existingMenus.forEach(menu => menu.remove());
             
             const taskId = taskItem.dataset.id;
+            const task = this.taskManager.tasks.find(t => t.id === taskId);
+            if (!task) return;
             const isCurrentTask = taskId === this.taskManager.currentTaskId;
             
             const menu = document.createElement('div');
             menu.className = 'matrix-context-menu';
             menu.innerHTML = `
-                <div class="menu-item ${isCurrentTask ? 'active' : ''}">
+                <div class="menu-item ${isCurrentTask ? 'active' : ''}" data-action="current">
                     ${isCurrentTask ? 'UNSET CURRENT TASK' : 'SET AS CURRENT TASK'}
                 </div>
+                <div class="menu-item" data-action="edit">EDIT TASK</div>
+                <div class="menu-item" data-action="subtask">ADD SUB-ITEM</div>
+                <div class="menu-item ${task.pinned ? 'active' : ''}" data-action="pin">${task.pinned ? 'UNPIN' : 'PIN (COMES BACK EACH DAY)'}</div>
+                <div class="menu-item" data-action="note">TURN INTO NOTE</div>
             `;
             
             // Get scroll position
             const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
             const scrollY = window.pageYOffset || document.documentElement.scrollTop;
             
-            // Add scroll position to client coordinates
-            menu.style.left = `${e.clientX + scrollX}px`;
-            menu.style.top = `${e.clientY + scrollY}px`;
-            
             document.body.appendChild(menu);
+            const x = e.clientX + menu.offsetWidth > window.innerWidth ? window.innerWidth - menu.offsetWidth - 10 : e.clientX;
+            const y = e.clientY + menu.offsetHeight > window.innerHeight ? window.innerHeight - menu.offsetHeight - 10 : e.clientY;
+            menu.style.left = `${x + scrollX}px`;
+            menu.style.top = `${y + scrollY}px`;
             
-            const menuItem = menu.querySelector('.menu-item');
-            menuItem.addEventListener('click', (e) => {
+            menu.querySelectorAll('.menu-item').forEach((menuItem) => menuItem.addEventListener('click', (e) => {
                 // Stop event propagation to prevent document.body click handler
                 e.stopPropagation();
-                this.setCurrentTask(isCurrentTask ? null : taskId);
                 document.body.removeChild(menu);
-            });
+                document.removeEventListener('click', closeMenu);
+                const action = menuItem.dataset.action;
+                if (action === 'current') this.setCurrentTask(isCurrentTask ? null : taskId);
+                else if (action === 'edit') this.startEdit(taskId);
+                else if (action === 'subtask') this.startSubtask(taskId);
+                else if (action === 'pin') this.togglePin(taskId);
+                else if (action === 'note') this.convertToNote(taskId);
+            }));
             
             // Close menu when clicking outside
             const closeMenu = (e) => {
@@ -658,19 +759,184 @@ class MatrixTodo {
     }
 
     addTask(text) {
-        const task = this.taskManager.addTask(text);
+        const { parsed, duplicate, ...task } = this.taskManager.addTask(text);
+
+        if (task.heading) {
+            if (!duplicate) trackEvent('Group Created', { empty: true });
+            this.render();
+            return;
+        }
+
         this.activityLogManager.logTaskEvent('added', task, {}, task.timestamp);
         trackEvent('Task Added', {
             text_length: text.length,
-            has_group: /#\w/.test(text),
-            task_count: this.taskManager.tasks.length
+            has_group: Boolean(parsed.group),
+            task_count: this.taskManager.tasks.filter(t => !t.heading).length,
+            is_urgent: parsed.category === 'urgent',
+            ...shapeFlags(text, parsed),
+            is_retype: this.isRetype(task.text),
+            same_as_yesterday: this.rememberText(task.text)
         });
+        this.recentTexts.push({ text: task.text, at: Date.now() });
 
         if (this.isGlobalEnabled) {
             addCommunityTask(task);
         }
         
         this.render();
+    }
+
+    // Typed again within 3 minutes of adding or deleting something 90%+ alike: the "retype to change it" path.
+    isRetype(text) {
+        const since = Date.now() - 3 * 60 * 1000;
+        this.recentTexts = this.recentTexts.filter(r => r.at >= since);
+        return this.recentTexts.some(r => similarity(r.text, text) >= 0.9);
+    }
+
+    // True if this exact text was added on an earlier local day. Keeps hashes only (never the text), last 500.
+    rememberText(text) {
+        const hashes = loadData('matrix-added-hashes', {});
+        const hash = textHash(text);
+        const today = localDay();
+        const earlier = Boolean(hashes[hash]) && hashes[hash] !== today;
+        hashes[hash] = today;
+        const keys = Object.keys(hashes);
+        if (keys.length > 500) keys.slice(0, keys.length - 500).forEach(k => delete hashes[k]);
+        try { localStorage.setItem('matrix-added-hashes', JSON.stringify(hashes)); } catch (e) { /* full: skip */ }
+        return earlier;
+    }
+
+    startEdit(id) {
+        const task = this.taskManager.tasks.find(t => t.id === id);
+        const el = this.taskList.querySelector(`.task-item[data-id="${id}"]`);
+        const textEl = el && el.querySelector('.task-text');
+        if (!task || !textEl) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'task-edit-input';
+        input.dataset.id = id;
+        input.value = this.taskManager.editableText(task);
+        input.spellcheck = false;
+        el.draggable = false;
+        el.classList.add('editing');
+        textEl.replaceWith(input);
+        input.focus();
+        input.setSelectionRange(task.text.length, task.text.length);
+
+        let done = false;
+        const finish = (save) => {
+            if (done) return;
+            done = true;
+            const result = save ? this.taskManager.editTask(id, input.value) : null;
+            if (result) {
+                const { before, after } = result;
+                const changed = before.text !== after.text || before.group !== after.group || before.category !== after.category;
+                if (changed) {
+                    this.activityLogManager.logTaskEvent('edited', after, { previousText: before.text, previousGroup: before.group });
+                    trackEvent('Task Edited', {
+                        text_length_before: before.text.length,
+                        text_length_after: after.text.length,
+                        group_changed: before.group !== after.group,
+                        urgency_changed: before.category !== after.category,
+                        source: 'menu'
+                    });
+                }
+            }
+            this.render();
+        };
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+            else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', () => finish(true));
+    }
+
+    startSubtask(parentId) {
+        const el = this.taskList.querySelector(`.task-item[data-id="${parentId}"]`);
+        if (!el) return;
+        // Put the box after the parent's last sub-item
+        let anchor = el;
+        while (anchor.nextElementSibling && anchor.nextElementSibling.dataset.parent === parentId) anchor = anchor.nextElementSibling;
+
+        const row = document.createElement('div');
+        row.className = `subtask-item subtask-new ${el.classList.contains('grouped-task') ? 'grouped-task' : ''}`;
+        row.dataset.parent = parentId;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'subtask-input';
+        input.dataset.id = parentId;
+        input.placeholder = 'SUB-ITEM, ENTER TO ADD';
+        input.spellcheck = false;
+        row.appendChild(input);
+        anchor.after(row);
+        input.focus();
+
+        let closed = false;
+        const add = () => {
+            const sub = this.taskManager.addSubtask(parentId, input.value);
+            if (sub) trackEvent('Subtask Added', { count: (this.taskManager.tasks.find(t => t.id === parentId)?.subtasks || []).length });
+            return sub;
+        };
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!add()) return;
+                closed = true;
+                this.render();
+                this.startSubtask(parentId); // ready for the next one
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closed = true;
+                this.render();
+            }
+        });
+        input.addEventListener('blur', () => {
+            if (closed) return;
+            closed = true;
+            add();
+            this.render();
+        });
+    }
+
+    togglePin(id) {
+        const task = this.taskManager.tasks.find(t => t.id === id);
+        if (!task) return;
+        this.taskManager.setPinned(id, !task.pinned);
+        trackEvent(task.pinned ? 'Task Pinned' : 'Task Unpinned');
+        this.render();
+    }
+
+    convertToNote(id) {
+        const task = this.taskManager.tasks.find(t => t.id === id);
+        if (!task) return;
+        const note = this.notesManager.addNote();
+        note.content = [task.text, ...(task.subtasks || []).map(s => `- ${s.text}`)].join('\n');
+        this.notesManager.saveNotes();
+        this.notesManager.renderNotes();
+
+        const previousCurrentTaskId = this.taskManager.currentTaskId;
+        const deleted = this.taskManager.deleteTask(id);
+        if (deleted) {
+            if (previousCurrentTaskId === id && this.taskManager.currentTaskId === null) {
+                this.activityLogManager.logTaskEvent('cleared_current', deleted, { reason: 'task_deleted' });
+            }
+            this.activityLogManager.logTaskEvent('deleted', deleted, { reason: 'converted', converted_to: 'note' });
+        }
+        trackEvent('Task Converted To Note', { text_length: task.text.length });
+        this.render();
+    }
+
+    clickDueHint(id, hintEl) {
+        trackEvent('Due Date Hint Clicked');
+        if (hintEl) {
+            hintEl.classList.add('clicked');
+            hintEl.textContent = 'DUE DATES ARE COMING. THANKS, THAT TELLS US YOU WANT THEM.';
+        }
+        setTimeout(() => {
+            this.taskManager.setDueHint(id, 'clicked');
+            if (!this.getEditingItem()) this.render();
+        }, 4000);
     }
 
     toggleTask(id) {
@@ -720,6 +986,7 @@ class MatrixTodo {
             }
 
             trackEvent('Task Deleted', { was_completed: Boolean(deletedTask.completed) });
+            this.recentTexts.push({ text: deletedTask.text, at: Date.now() });
             this.activityLogManager.logTaskEvent('deleted', deletedTask, {
                 reason: 'single_delete'
             });
@@ -735,27 +1002,37 @@ class MatrixTodo {
         // Generate HTML for each group
         const html = Object.entries(groupedTasks)
             .map(([group, tasks]) => {
+                const heading = tasks.find(task => task.heading);
+                tasks = tasks.filter(task => !task.heading);
                 const isGroupCompleted = tasks.length > 0 && tasks.every(task => task.completed);
                 
                 return `
                     ${group !== 'UNGROUPED' ? `
-                        <div class="group-header ${isGroupCompleted ? 'completed' : ''}">
-                            ${group}
-                        </div>
+                        <div class="group-header ${isGroupCompleted ? 'completed' : ''} ${heading && !tasks.length ? 'empty-group' : ''}">${escapeHtml(group)}</div>
+                        ${heading && !tasks.length ? `<div class="empty-group-hint">TYPE A TASK WITH #${escapeHtml(group)} <button class="delete-group-btn" data-id="${heading.id}" title="Remove heading">×</button></div>` : ''}
                     ` : ''}
                     ${tasks.map(task => {
                         const timeDisplay = `<span class="task-time">${this.taskManager.formatTime(task.timestamp)}</span>`;
+                        const showHint = task.dueHint === 'new' || task.dueHint === 'shown';
+                        const grouped = task.group ? 'grouped-task' : '';
                         
                         return `
                             <div class="task-item ${task.completed ? 'completed' : ''} 
-                                ${task.category} ${task.group ? 'grouped-task' : ''}
+                                ${task.category} ${grouped} ${task.pinned ? 'pinned' : ''}
                                 ${task.id === this.taskManager.currentTaskId ? 'current-task' : ''}" 
                                 data-id="${task.id}"
                                 draggable="true">
                                 <button class="delete-btn">×</button>
-                                <span>${task.text}</span>
+                                <span class="task-text">${escapeHtml(task.text)}</span>${task.pinned ? '<span class="pin-mark" title="Pinned: comes back unticked each day">↻</span>' : ''}
+                                ${showHint ? '<span class="due-hint"><span class="due-hint-link">MAKE THIS A DUE DATE?</span><span class="due-hint-x" title="Hide">×</span></span>' : ''}
                                 ${timeDisplay}
                             </div>
+                            ${(task.subtasks || []).map(sub => `
+                                <div class="subtask-item ${sub.completed ? 'completed' : ''} ${grouped}" data-parent="${task.id}" data-sub-id="${sub.id}">
+                                    <button class="delete-btn">×</button>
+                                    <span>${escapeHtml(sub.text)}</span>
+                                </div>
+                            `).join('')}
                         `;
                     }).join('')}
                 `;
@@ -763,6 +1040,16 @@ class MatrixTodo {
 
         this.taskList.innerHTML = html;
         this.updateProgress();
+
+        // First time a task's due-date hint is drawn: count it once
+        const newHints = this.taskManager.tasks.filter(t => t.dueHint === 'new');
+        if (newHints.length) {
+            newHints.forEach(t => {
+                t.dueHint = 'shown';
+                trackEvent('Due Date Hint Shown');
+            });
+            this.taskManager.saveTasks();
+        }
     }
 
     updateProgress() {
@@ -893,6 +1180,13 @@ class MatrixTodo {
             isDraggingBetweenGroups
         });
 
+        // An empty heading: drop the task under it
+        const emptyHint = e.target.closest('.empty-group-hint');
+        if (emptyHint) {
+            emptyHint.after(draggingItem);
+            return;
+        }
+
         // Allow dragging between any groups
         if (taskItem && taskItem !== draggingItem) {
             const rect = taskItem.getBoundingClientRect();
@@ -913,6 +1207,7 @@ class MatrixTodo {
         if (!droppedTask) return;
         
         const taskId = droppedTask.dataset.id;
+        const oldGroup = this.taskManager.tasks.find(t => t.id === taskId)?.group || null;
         
         // Determine the new group for the task based on its position in the DOM
         const findGroupHeader = (element) => {
@@ -938,6 +1233,7 @@ class MatrixTodo {
         
         // Update task's group and order using the TaskManager
         const updatedTask = this.taskManager.updateTaskGroupAndOrder(taskId, newGroup, newTaskOrder);
+        trackEvent('Task Moved', { between_groups: oldGroup !== newGroup });
         
         // Force a re-render to ensure consistent grouping
         this.render();
@@ -1174,7 +1470,7 @@ class MatrixTodo {
         // Listen for right-click on the page to show custom context menu
         document.body.addEventListener('contextmenu', (e) => {
             // Skip if right-clicking on a task item or diagram node
-            const taskItem = e.target.closest('.task-item');
+            const taskItem = e.target.closest('.task-item, .subtask-item');
             const diagramNode = e.target.closest('.diagram-block');
             
             if (taskItem || diagramNode) return;

@@ -1,6 +1,64 @@
 import { saveData, loadData } from './storage.js';
 import { generateId } from './id.js';
 
+// --- task text parsing (one parser for add and edit) -------------------------------------------------------
+// `#group`: letters and digits of any alphabet, `-`, `_`; `#<work>` (the hint typed literally) means WORK.
+// A `#` followed only by digits (`Assignment #2`) stays text, unless it's the whole input.
+// `!urgent` in any case.
+const GROUP_TAG = /#<?([\p{L}\p{N}_-]+)>?/gu;
+const URGENT_TAG = /!urgent\b/giu;
+
+export function parseTaskText(raw) {
+    let text = String(raw || '');
+    let category = 'normal';
+    if (URGENT_TAG.test(text)) {
+        category = 'urgent';
+        text = text.replace(URGENT_TAG, ' ');
+    }
+    URGENT_TAG.lastIndex = 0;
+
+    let group = null;
+    const wholeInputIsTag = /^\s*#<?[\p{L}\p{N}_-]+>?\s*$/u.test(text);
+    for (const m of text.matchAll(GROUP_TAG)) {
+        if (/^\p{N}+$/u.test(m[1]) && !wholeInputIsTag) continue;
+        group = m[1].toUpperCase();
+        text = text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length);
+        break;
+    }
+    text = text.replace(/\s+/g, ' ').trim().toUpperCase();
+    return { text, category, group, groupOnly: Boolean(group) && !text };
+}
+
+// Dates, days and times typed into a task (same patterns as research/how_people_use_it/signals.py WHEN).
+const MONTHS = 'JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER';
+const DAYS = 'MON|TUE|TUES|WED|THU|THUR|THURS|FRI|SAT|SUN|MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY|' +
+    'SEGUNDA|TERÇA|QUARTA|QUINTA|SEXTA|SÁBADO|DOMINGO|LUNES|MARTES|MIÉRCOLES|JUEVES|VIERNES|LUNDI|MARDI|MERCREDI|JEUDI|VENDREDI';
+const B = '(?<![\\p{L}\\p{N}_])', E = '(?![\\p{L}\\p{N}_])'; // word edges that also work for accented letters
+const WHEN = new RegExp(
+    `${B}\\d{1,2}[/.]\\d{1,2}([/.]\\d{2,4})?${E}|${B}(${MONTHS})\\.? ?\\d{1,2}${E}|${B}\\d{1,2}(ST|ND|RD|TH)?( OF)? (${MONTHS})${E}|` +
+    `${B}(${DAYS})${E}|${B}(DUE|DEADLINE|PRAZO|TOMORROW|AMANHÃ|MAÑANA|DEMAIN|TONIGHT|NEXT WEEK)${E}|` +
+    `${B}\\d{1,2}(:\\d{2})? ?(AM|PM)${E}|${B}\\d{1,2}:\\d{2}${E}|@ ?\\d{1,2}${E}|${B}\\d{1,2}H\\d{0,2}${E}`, 'u');
+const HIER = /^\s*(-|—|–|\*|•|>|\.|=|\+|\|)|\s\|\s|^[A-Z0-9 &/-]{2,20}\s?:\s|^[A-Z0-9&/]{2,12} - /;
+const QTY = /\(\d+\)|^\d+\s*[Xx]?\s+[A-Z]|\bX\s?\d+\b|\b\d+\s?X\b/;
+const LEFTOVER_TAG = /!\s?(URGENT|UR|URG|IMPORTANT|HIGH)\b|#(?!\d+\b)/; // `#2` kept as text on purpose isn't a failure
+
+export const looksDateLike = (text) => WHEN.test(String(text || '').toUpperCase());
+
+/** Shape flags for Mixpanel, computed on the device from the typed text. Never the text itself. */
+export function shapeFlags(raw, parsed) {
+    const upper = String(raw || '').toUpperCase();
+    return {
+        has_date_like: WHEN.test(upper),
+        has_sub_mark: HIER.test(upper),
+        has_count: QTY.test(upper),
+        tag_failed: LEFTOVER_TAG.test(parsed.text || '')
+    };
+}
+
+export function localDay(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 class TaskManager {
     constructor() {
         this.tasks = loadData('matrix-tasks', []);
@@ -12,41 +70,132 @@ class TaskManager {
     }
 
     /**
-     * Adds a new task
+     * Adds a new task. A lone `#group` (no other text) makes an empty heading instead: a placeholder with
+     * `heading: true` that isn't rendered as a task and goes away once the group has a task.
      * @param {string} text - The task text with possible modifiers (e.g., !urgent, #group)
+     * @returns {object} - The new task (or heading placeholder), plus `parsed` for tracking
      */
-    addTask(text) {
-        let category = 'normal';
-        if (text.includes('!urgent')) {
-            category = 'urgent';
-            text = text.replace('!urgent', '').trim();
-        }
-
-        // Use # for group names instead of @
-        const groupMatch = text.match(/#([\w-]+)/);
-        const group = groupMatch ? groupMatch[1].toUpperCase() : null;
-        
-        // Remove the group tag from the text and trim
-        text = text.replace(/#[\w-]+/, '').trim();
-
-        // If text is empty after removing tags, use [BLANK]
-        if (!text) {
-            text = '[BLANK]';
+    addTask(rawText) {
+        const parsed = parseTaskText(rawText);
+        if (parsed.groupOnly) {
+            const existing = this.tasks.find(t => t.heading && t.group === parsed.group);
+            if (existing || this.tasks.some(t => !t.heading && t.group === parsed.group)) {
+                return { ...(existing || { group: parsed.group }), heading: true, parsed, duplicate: true };
+            }
+            const heading = { id: generateId('task'), text: '', heading: true, completed: false, category: 'normal',
+                group: parsed.group, timestamp: new Date().toISOString() };
+            this.tasks.unshift(heading);
+            this.saveTasks();
+            return { ...heading, parsed };
         }
 
         const task = {
             id: generateId('task'),
-            text: text.toUpperCase(),
+            text: parsed.text || '[BLANK]',
             completed: false,
-            category,
-            group,
+            category: parsed.category,
+            group: parsed.group,
             timestamp: new Date().toISOString()
         };
+        if (looksDateLike(task.text)) task.dueHint = 'new';
 
         this.tasks.unshift(task);
+        this.dropFilledHeadings();
         this.saveTasks();
-        
+
+        return { ...task, parsed };
+    }
+
+    /**
+     * Changes a task's text, re-reading `#group` and `!urgent` from it. Keeps id, age, completion and position.
+     * @returns {{before: object, after: object}|null} - null if the task is gone or the new text is empty
+     */
+    editTask(id, rawText) {
+        const task = this.tasks.find(t => t.id === id);
+        if (!task) return null;
+        const parsed = parseTaskText(rawText);
+        if (!parsed.text) return null;
+        const before = { ...task };
+        task.text = parsed.text;
+        task.group = parsed.group;
+        task.category = parsed.category;
+        if (looksDateLike(task.text) && !task.dueHint) task.dueHint = 'new';
+        this.dropFilledHeadings();
+        this.saveTasks();
+        return { before, after: { ...task } };
+    }
+
+    /** The text to put in the edit box: what the user would have typed to get this task. */
+    editableText(task) {
+        return [task.text, task.group ? `#${task.group}` : '', task.category === 'urgent' ? '!urgent' : '']
+            .filter(Boolean).join(' ');
+    }
+
+    /** One level of sub-items, stored on the parent (`subtasks`), so drag and backup carry them along. */
+    addSubtask(parentId, rawText) {
+        const parent = this.tasks.find(t => t.id === parentId);
+        const text = String(rawText || '').trim().toUpperCase();
+        if (!parent || !text) return null;
+        const sub = { id: generateId('sub'), text, completed: false };
+        parent.subtasks = [...(parent.subtasks || []), sub];
+        this.saveTasks();
+        return sub;
+    }
+
+    toggleSubtask(parentId, subId) {
+        const sub = (this.tasks.find(t => t.id === parentId)?.subtasks || []).find(s => s.id === subId);
+        if (!sub) return null;
+        sub.completed = !sub.completed;
+        this.saveTasks();
+        return sub;
+    }
+
+    deleteSubtask(parentId, subId) {
+        const parent = this.tasks.find(t => t.id === parentId);
+        if (!parent || !parent.subtasks) return null;
+        const sub = parent.subtasks.find(s => s.id === subId) || null;
+        parent.subtasks = parent.subtasks.filter(s => s.id !== subId);
+        if (!parent.subtasks.length) delete parent.subtasks;
+        this.saveTasks();
+        return sub;
+    }
+
+    /** Pinned tasks come back unticked on the first new tab of each local day. */
+    setPinned(id, pinned) {
+        const task = this.tasks.find(t => t.id === id);
+        if (!task) return null;
+        if (pinned) task.pinned = true;
+        else { delete task.pinned; delete task.completedOn; }
+        this.saveTasks();
         return task;
+    }
+
+    /** @returns {number} how many pinned tasks were unticked */
+    resetPinnedTasks() {
+        const today = localDay();
+        let count = 0;
+        for (const task of this.tasks) {
+            if (task.pinned && task.completed && task.completedOn !== today) {
+                task.completed = false;
+                delete task.completedOn;
+                count++;
+            }
+        }
+        if (count) this.saveTasks();
+        return count;
+    }
+
+    setDueHint(id, state) {
+        const task = this.tasks.find(t => t.id === id);
+        if (!task) return;
+        task.dueHint = state;
+        this.saveTasks();
+    }
+
+    /** A heading placeholder goes once its group has a real task. */
+    dropFilledHeadings() {
+        const filled = new Set(this.tasks.filter(t => !t.heading && t.group).map(t => t.group));
+        this.tasks = this.tasks.filter(t => !(t.heading && filled.has(t.group)));
     }
 
     /**
@@ -60,6 +209,10 @@ class TaskManager {
         this.tasks = this.tasks.map(task => {
             if (task.id === id) {
                 updatedTask = { ...task, completed: !task.completed };
+                if (updatedTask.pinned) {
+                    if (updatedTask.completed) updatedTask.completedOn = localDay();
+                    else delete updatedTask.completedOn;
+                }
                 
                 // If this task is being marked as completed and it's the current task,
                 // automatically unset it as current
@@ -108,11 +261,11 @@ class TaskManager {
      */
     clearCompleted() {
         const completedTasks = this.tasks
-            .filter(task => task.completed)
+            .filter(task => task.completed && !task.pinned)
             .map(task => ({ ...task }));
         
         // Remove completed tasks from the tasks array
-        this.tasks = this.tasks.filter(task => !task.completed);
+        this.tasks = this.tasks.filter(task => !task.completed || task.pinned);
         this.ensureCurrentTaskIsValid();
         this.saveTasks();
         
@@ -134,8 +287,11 @@ class TaskManager {
         }
         
         if (newTaskOrder && newTaskOrder.length > 0) {
-            this.tasks = newTaskOrder;
+            const ordered = newTaskOrder.filter(Boolean);
+            const seen = new Set(ordered.map(t => t.id));
+            this.tasks = [...ordered, ...this.tasks.filter(t => !seen.has(t.id))];
         }
+        this.dropFilledHeadings();
         
         this.saveTasks();
         return task;
@@ -155,7 +311,7 @@ class TaskManager {
     getProgressStats() {
         // Filter out tasks in the 'BACKLOG' group (case-insensitive)
         const nonBacklogTasks = this.tasks.filter(t => 
-            !t.group || t.group.toUpperCase() !== 'BACKLOG'
+            !t.heading && (!t.group || t.group.toUpperCase() !== 'BACKLOG')
         );
         
         const totalTasks = nonBacklogTasks.length;
@@ -228,7 +384,7 @@ class TaskManager {
      */
     cleanupEmptyTasks() {
         const originalLength = this.tasks.length;
-        this.tasks = this.tasks.filter(task => task.text.trim());
+        this.tasks = this.tasks.filter(task => task.heading || String(task.text || '').trim());
         
         if (this.tasks.length !== originalLength) {
             console.log(`Cleaned up ${originalLength - this.tasks.length} empty tasks`);

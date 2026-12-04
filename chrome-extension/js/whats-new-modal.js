@@ -3,6 +3,33 @@ import { saveData, loadData } from './storage.js';
 class WhatsNewModal {
     constructor() {
         this.updates = {
+            'v1-4-0-update': {
+                id: 'v1-4-0-update',
+                title: 'EDIT, SUB-ITEMS, PIN',
+                features: [
+                    'Right-click a task: EDIT TASK, ADD SUB-ITEM, PIN, TURN INTO NOTE',
+                    'Pinned tasks come back unticked every morning',
+                    'Type #group on its own to start an empty group',
+                    '#groups work with accents and any alphabet; !URGENT works in capitals',
+                    'Tell us what you think: <a href="#" class="open-feedback">SEND FEEDBACK</a>'
+                ],
+                preview: `
+                    <style>
+                        .v140-preview { margin: 24px 0 8px; font-family: monospace; color: var(--matrix-green); letter-spacing: 1px; }
+                        .v140-preview .row { margin: 10px 0; }
+                        .v140-preview .sub { margin-left: 28px; opacity: 0.75; font-size: 0.9em; }
+                        .v140-preview .pin { opacity: 0.6; margin-left: 8px; }
+                        .v140-preview .group { opacity: 0.4; font-size: 12px; letter-spacing: 2px; margin-top: 16px; }
+                    </style>
+                    <div class="v140-preview">
+                        <div class="group">ÉQUIPE</div>
+                        <div class="row">PLAN THE LAUNCH</div>
+                        <div class="row sub">BOOK THE ROOM</div>
+                        <div class="row sub">SEND INVITES</div>
+                        <div class="row">STRETCH 10 MIN <span class="pin">↻</span></div>
+                    </div>
+                `
+            },
             'documents-update': {
                 id: 'documents-update',
                 title: 'DOCUMENTS',

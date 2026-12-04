@@ -2,6 +2,7 @@ import { trackEvent } from './mixpanel.js';
 import { saveData, loadData } from './storage.js';
 import { generateId } from './id.js';
 import { ACTIVITY_LOG_KEY } from './activity-log.js';
+import { sendFeedback } from './cloud.js';
 
 class SettingsModal {
     constructor(matrixTodo) {
@@ -19,8 +20,15 @@ class SettingsModal {
         this.importDataButton = document.querySelector('.import-data-button');
         this.clearImportButton = document.querySelector('.clear-import-button');
         this.importStatus = document.querySelector('.import-status');
+        this.feedbackInput = document.querySelector('.feedback-input');
+        this.feedbackContact = document.querySelector('.feedback-contact');
+        this.feedbackSend = document.querySelector('.feedback-send-button');
+        this.feedbackStatus = document.querySelector('.feedback-status');
+        this.lastFeedbackAt = 0;
+        this.feedbackOpenedFrom = null;
         
         this.bindEvents();
+        this.bindFeedback();
     }
     
     bindEvents() {
@@ -65,6 +73,61 @@ class SettingsModal {
         });
     }
     
+    bindFeedback() {
+        if (!this.feedbackInput || !this.feedbackSend) return;
+        this.feedbackInput.addEventListener('focus', () => {
+            if (this.feedbackOpenedFrom) return;
+            this.feedbackOpenedFrom = 'settings';
+            trackEvent('Feedback Opened', { from: 'settings' });
+        });
+        this.feedbackSend.addEventListener('click', async () => {
+            const text = this.feedbackInput.value.trim();
+            if (!text) {
+                this.feedbackStatus.textContent = 'Type something first.';
+                return;
+            }
+            if (Date.now() - this.lastFeedbackAt < 60 * 1000) {
+                this.feedbackStatus.textContent = 'Sent a moment ago. Try again in a minute.';
+                return;
+            }
+            this.feedbackSend.disabled = true;
+            this.feedbackStatus.textContent = 'Sending...';
+            const contact = this.feedbackContact ? this.feedbackContact.value.trim() : '';
+            // Firestore waits for the server: offline, the send just hangs, so say so after a while
+            const slow = setTimeout(() => {
+                this.feedbackStatus.textContent = 'Still sending (offline?). Keep this tab open and it will go through.';
+            }, 15000);
+            try {
+                await sendFeedback({ text, contact });
+                this.lastFeedbackAt = Date.now();
+                this.feedbackInput.value = '';
+                if (this.feedbackContact) this.feedbackContact.value = '';
+                this.feedbackStatus.textContent = 'Thanks, sent.';
+                trackEvent('Feedback Sent', { has_contact: Boolean(contact), text_length: text.length });
+            } catch (e) {
+                console.error('Feedback failed:', e);
+                this.feedbackStatus.textContent = "Couldn't send (are you offline?). Your text is still here.";
+                trackEvent('Feedback Failed', { error: String(e && (e.code || e.message) || e).slice(0, 100) }, { countsAsAction: false });
+            } finally {
+                clearTimeout(slow);
+                this.feedbackSend.disabled = false;
+            }
+        });
+    }
+
+    // From What's New: open Settings with the feedback box in view
+    openFeedback(from) {
+        this.openModal();
+        if (!this.feedbackOpenedFrom) {
+            this.feedbackOpenedFrom = from;
+            trackEvent('Feedback Opened', { from });
+        }
+        if (this.feedbackInput) {
+            this.feedbackInput.scrollIntoView({ block: 'center' });
+            this.feedbackInput.focus();
+        }
+    }
+
     openModal() {
         this.modal.classList.add('active');
         trackEvent('Settings Opened');

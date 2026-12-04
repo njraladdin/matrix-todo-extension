@@ -174,7 +174,9 @@ export function looksPrivate(text) {
 export async function addCommunityTask(task) {
     if (looksPrivate(task.text)) return;
     try {
-        await addDoc(collection(db, 'tasks'), { ...task, timestamp: serverTimestamp() });
+        // Only the fields the rules allow (tasks also carry local-only fields: pinned, subtasks, dueHint...)
+        const { id, text, completed, category, group } = task;
+        await addDoc(collection(db, 'tasks'), { id, text, completed, category, group: group ?? null, timestamp: serverTimestamp() });
     } catch (e) {
         console.error('Error adding community task:', e);
     }
@@ -200,4 +202,17 @@ export async function getTodaysCommunityTasks() {
         });
     });
     return tasks;
+}
+
+// --- feedback ----------------------------------------------------------------------------------------------
+// Settings → FEEDBACK. Anyone can add one (no sign-in, no uid); nobody can read them from the extension. The
+// founder reads them in the Firebase console. Shape and sizes are fixed by firestore.rules.
+export async function sendFeedback({ text, contact }) {
+    const doc = {
+        text: String(text || '').slice(0, 2000),
+        version: (chrome.runtime?.getManifest?.()?.version || '').slice(0, 20),
+        created: serverTimestamp()
+    };
+    if (contact && String(contact).trim()) doc.contact = String(contact).trim().slice(0, 200);
+    await addDoc(collection(db, 'feedback'), doc);
 }

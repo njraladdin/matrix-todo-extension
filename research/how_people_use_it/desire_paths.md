@@ -9,21 +9,21 @@ narrow on the best one (the "vein").
 
 | Desire path | What we ship | Status |
 |---|---|---|
-| People retype a task to change it | Edit a task in place | 🎫 in the 1.4.0 ticket |
-| `#group` and `!urgent` fail on accents, other alphabets, `<...>`, capitals | Fix the tags | 🎫 in the 1.4.0 ticket |
-| People type the group heading first | A `#group` on its own makes an empty heading | 🎫 in the 1.4.0 ticket |
-| People write dates and days into tasks | A "make this a due date?" link that says it's coming, and counts clicks | 🎫 in the 1.4.0 ticket |
-| People build a second level by hand (`---`, `X: Y`) | One level of sub-items | 🎫 in the 1.4.0 ticket |
-| People retype the same items every morning | Pin a task so it comes back unticked each day | 🎫 in the 1.4.0 ticket |
-| People use tasks as notes | Turn a long task into a note | 🎫 in the 1.4.0 ticket |
-| We can't see notes, documents, drags | Track them | 🎫 in the 1.4.0 ticket |
-| We can't hear from anyone | A feedback box in the extension, saved to Firestore; replies to store reviews | 🎫 box in 1.4.0; review replies posted 12-04 |
+| People retype a task to change it | Edit a task in place | 🔨 built in 1.4.0, not live yet |
+| `#group` and `!urgent` fail on accents, other alphabets, `<...>`, capitals | Fix the tags | 🔨 built in 1.4.0, not live yet |
+| People type the group heading first | A `#group` on its own makes an empty heading | 🔨 built in 1.4.0, not live yet |
+| People write dates and days into tasks | A "make this a due date?" link that says it's coming, and counts clicks | 🔨 built in 1.4.0, not live yet |
+| People build a second level by hand (`---`, `X: Y`) | One level of sub-items | 🔨 built in 1.4.0, not live yet |
+| People retype the same items every morning | Pin a task so it comes back unticked each day | 🔨 built in 1.4.0, not live yet |
+| People use tasks as notes | Turn a long task into a note | 🔨 built in 1.4.0, not live yet |
+| We can't see notes, documents, drags | Track them | 🔨 built in 1.4.0, not live yet |
+| We can't hear from anyone | A feedback box in the extension, saved to Firestore; replies to store reviews | 🔨 box built in 1.4.0; review replies posted 12-04 |
 | People put counts on tasks (game lists, sets) | Nothing yet: watch the flag | 👀 watching |
 | People use the shared wall socially | Nothing: watch | 👀 watching |
 
-🌱 vein (go narrow) · ✅ live, collecting · 🎫 ticketed · 👀 watching · ⚪ not started · ✖ dead end
+🌱 vein (go narrow) · ✅ live, collecting · 🎫 ticketed · 🔨 built · 👀 watching · ⚪ not started · ✖ dead end
 
-**Checkpoint:** 1.4.0 live + 14 days. Not set yet (1.3.0 is in review, 1.3.1 and 1.4.0 follow).
+**Checkpoint:** 1.4.0 live + 14 days. Not set yet: 1.4.0 is built (with 1.3.1 in it) and waits for 1.3.0's review to end.
 
 ---
 

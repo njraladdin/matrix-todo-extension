@@ -1162,3 +1162,34 @@ body::before {
     opacity: 0.8;
     word-break: break-all;
 }
+
+/* 1.4.0: feedback box in Settings */
+.feedback-section .settings-card-description {
+    margin-bottom: 10px;
+}
+
+.feedback-section .feedback-input {
+    min-height: 90px;
+}
+
+.feedback-contact {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(var(--matrix-green-rgb), 0.25);
+    color: var(--matrix-green);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    outline: none;
+}
+
+.feedback-contact:focus {
+    border-color: rgba(var(--matrix-green-rgb), 0.6);
+}
+
+.updates-content .open-feedback {
+    color: var(--matrix-green);
+}
