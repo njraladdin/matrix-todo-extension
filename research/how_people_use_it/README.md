@@ -26,9 +26,10 @@ only with the founder's go.
 
 **Round 3 (exploration, layer 3):** a few people played with the shared wall, and the one lasting case was friends
 who already knew each other; strangers rarely overlap in time, so anything live between them would be empty. Vibe,
-customization and "organize or do" can't be read from the data; the round lists experiments for each.
+customization and "organize or do" can't be read from the data; they're hunch rows in `desire_paths.md`, with the
+round's experiments as ideas under them.
 
-**The working list is `desire_paths.md`** (like `../broken_promises/issues.md`): every path, its layer, its
+**The working list is `desire_paths.md`** (seen wants and hunches, each with its ideas) (like `../broken_promises/issues.md`): every path, its layer, its
 Mixpanel signal and its state. 1.4.0 ships a small version of each (`../../execution/2026-12-04-wide-release.plan.md`);
 the checkpoint two weeks after it picks the vein.
 

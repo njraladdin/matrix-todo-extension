@@ -1,5 +1,8 @@
 # Round 3 (2026-12-04): exploration, beyond the desire paths (layer 3)
 
+> **Since 12-04 (later):** the experiments below now live as *ideas* on rows 11–16 of `desire_paths.md` (one list:
+> seen wants and hunches). This file keeps the reasoning and each idea's "confirmed if"; the list is where they move.
+
 **Way in: explore**, applied to the founder's layer 3. Layers 1 and 2 follow paths people already walk (1.4.0 ships
 them). Layer 3 is everything the data doesn't point at: the look, playing with other people, what the tab is *for*.
 So the experiments here are open-ended on purpose. Each is a small, real thing people can use (or a "coming soon"
