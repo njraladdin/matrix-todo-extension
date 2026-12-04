@@ -10,7 +10,7 @@ lerna-debug.log*
 # Firebase
 .firebase/
 firebase-debug.log
-.firebaserc
+# .firebaserc is kept: it only names the Firebase project
 firebase-debug.*.log
 ui-debug.log
 
