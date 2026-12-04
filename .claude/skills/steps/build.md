@@ -5,8 +5,8 @@ publish the extension to the Chrome Web Store, deploy Firebase rules/hosting, or
 
 Matrix Todo Tab is a free Chrome extension (Manifest V3, plain JS modules, no build step) that replaces the new tab
 page with a Matrix-themed todo list, plus notes, documents and a diagram canvas. Data lives in `localStorage`;
-optional Google sign-in backs it up to Firestore through a sandboxed iframe (`js/sandbox.js`). Mixpanel telemetry in
-`js/mixpanel.js`. The founder works alone.
+optional Google sign-in (chrome.identity + bundled Firebase, `chrome-extension/js/cloud.js`) backs it up to Firestore.
+Mixpanel telemetry in `chrome-extension/js/mixpanel.js`. The founder works alone.
 
 **Two ways this runs.** *As an agent:* the session the founder talks to started you with this file and the ticket;
 work alone, return the email as your final answer, then one line listing every file you wrote or changed. *Here:*
@@ -50,12 +50,12 @@ ticket adds. Say plainly what you couldn't check (e.g. Google sign-in needs the 
 
 ## The report
 
-When the build is committed, set the ticket's rows in `research/issues.md` to **built** (with the commit) and update the founder table at its top.
+When the build is committed, set the ticket's rows in `research/broken_promises/issues.md` to **built** (with the commit) and update the founder table at its top.
 
 Write `execution/<ticket name>.report.md`: what changed for users; what the re-check changed; the decisions you made
 and how to undo each; the evidence; *how this run went* (what you read and ran, what you couldn't check, where you
 departed from this file) and anything in the repo or tools that was costly or misleading; what's not done and why;
-how it ships (bump `manifest.json` version, zip, upload to the store, a What's New entry in `js/whats-new-modal.js`
+how it ships (bump `chrome-extension/manifest.json` version, then the order in `research/releases.md`; a What's New entry in `chrome-extension/js/whats-new-modal.js`
 if users should hear of it); and what to watch after (Mixpanel events).
 
 ## The email to the founder

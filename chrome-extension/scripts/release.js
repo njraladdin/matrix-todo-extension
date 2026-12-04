@@ -31,7 +31,7 @@ const SHIP = ['manifest.json', 'html', 'js', 'css', 'icons']; // everything the 
 const PUBLISHER_ID = process.env.CWS_PUBLISHER_ID || 'badf3936-2d05-47a8-a016-dbd0f62c005e';
 const EXTENSION_ID = process.env.CWS_EXTENSION_ID || 'mokhhigclgkaickldddfaogioneidafp';
 const KEY_PATH = process.env.CWS_SERVICE_ACCOUNT_KEY
-    || path.join(ROOT, '..', 'maxmemory', 'backend', 'chrome-web-store-service-account.json');
+    || path.join(ROOT, '..', '..', 'maxmemory', 'backend', 'chrome-web-store-service-account.json');
 
 const API = 'https://chromewebstore.googleapis.com';
 const ITEM = `publishers/${PUBLISHER_ID}/items/${EXTENSION_ID}`;

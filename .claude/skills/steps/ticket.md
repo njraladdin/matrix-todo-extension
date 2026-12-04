@@ -1,13 +1,13 @@
 # The ticket step: look into one problem and write the ticket for whoever builds it
 
-The founder picked one item (from `research/issues.md`, a research folder, or his own words) and wants it
+The founder picked one item (from `research/broken_promises/issues.md`, a research folder, or his own words) and wants it
 fixed. Your job is to look into that one problem and write the ticket. **Your job ends with the ticket.** Don't
 build, publish, send or change anything else.
 
 Matrix Todo Tab is a free Chrome extension that replaces the new tab page with a Matrix-themed todo list, plus
 notes, documents and a diagram canvas. Data lives in `localStorage`; optional Google sign-in backs it up to
-Firestore through a sandboxed iframe (`js/sandbox.js`). "Community tasks" (on by default) copies new tasks
-anonymously into a global Firestore `tasks` collection. Mixpanel telemetry since 2026-12-03 (`js/mixpanel.js`). The
+Firestore (chrome.identity + bundled Firebase, `chrome-extension/js/cloud.js`). "Community tasks" (on by default) copies new tasks
+anonymously into a global Firestore `tasks` collection. Mixpanel telemetry since 2026-12-03 (`chrome-extension/js/mixpanel.js`). The
 founder works alone.
 
 **Two ways this runs.** *As an agent:* the session the founder talks to started you with this file and the item;
@@ -17,8 +17,8 @@ present, so where this file says to email him and stop, ask him instead. Either 
 
 ## Start from what's known
 
-Read the item and what's written around it, `research/issues.md`, `reports/`, and the plans and
-reports in `execution/` that touch the same parts. `README.md` and `manifest.json` if you don't know the product.
+Read the item and what's written around it, `research/broken_promises/issues.md`, the research folder it came from, and the plans and
+reports in `execution/` that touch the same parts. `README.md` and `chrome-extension/manifest.json` if you don't know the product.
 
 **The item can be wrong, or half right.** Confirm the problem yourself before building a ticket on it.
 
@@ -49,7 +49,7 @@ Write the parts into the plan file under *What I found so far*, so a later run s
 
 ## The ticket
 
-First check whether the same kind of failure happened before (`execution/`, `reports/`, git history). If it has,
+First check whether the same kind of failure happened before (`execution/`, `research/`, git history). If it has,
 say so, and say what would catch it next time.
 
 The ticket is for a fresh coding session that can read the code and work out how to build it. What it can't work out
@@ -74,7 +74,7 @@ End the ticket with ***How this run went***, for the session that started you: w
 couldn't do or check, and where you departed from this file and why.
 
 Save it as `execution/<date>-<short-name>.plan.md`.
-Then set the item's row in `research/issues.md` to **ticketed** (with the plan file; rows it absorbs say "in #N's ticket") and update the founder table at its top.
+Then set the item's row in `research/broken_promises/issues.md` to **ticketed** (with the plan file; rows it absorbs say "in #N's ticket") and update the founder table at its top.
 
 ## The email to the founder
 

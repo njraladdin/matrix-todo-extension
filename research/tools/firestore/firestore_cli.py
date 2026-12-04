@@ -13,7 +13,7 @@ Everything except `export` and `doc` reads the newest research/sources/firestore
 analysis costs no Firestore reads. `export` costs one read per users/ doc + one per global task.
 Users' own words: print only what the question needs. The data folder is gitignored.
 
-What the extension writes (js/sandbox.js):
+What the extension writes (chrome-extension/js/cloud.js; before 1.3.0, js/sandbox.js):
   tasks/{auto}   one doc per task added while "community tasks" is on: {id,text,completed,category,group,timestamp}.
                  Append-only: updates/deletes are sent but never handled, so `completed` is always the value at creation.
                  No uid is stored, so these can't be tied to a person.
@@ -45,7 +45,7 @@ DATA = ROOT / 'research' / 'sources' / 'firestore' / 'data'
 PROJECT = 'matrix-todo-landing-page'
 OWN = {'aladynjr@gmail.com', 'njraladdin@gmail.com', 'njraladdinbackup@gmail.com'}
 
-# localStorage keys the extension syncs (js/storage.js saveData)
+# localStorage keys the extension syncs (chrome-extension/js/storage.js saveData)
 KEYS = ['matrix-tasks', 'matrix-activity-log', 'matrix-tasks-history', 'matrix-notes', 'matrix-documents',
         'matrix-diagram-entities', 'matrix-diagram-connections', 'matrix-current-task', 'matrix-bg',
         'matrix-rain-active', 'matrix-todo-seen-updates']

@@ -52,25 +52,25 @@ left" and "where are we": nobody should have to hold it in their head.
 - **batch**: small, obvious, one way to fix it: no ticket, built together in the next "small fixes" build.
 - **built** `<commit>`: in the code, not yet in the store.
 - **released** `<version, date>`: live for users; the row moves to *Done* (one line), and the release gets a row in
-  `releases.md` once that file exists (start it at the first release).
+  `../releases.md`.
 - **wontfix**: decided not to (one line why), then move to *Done*.
 
 | # | Issue | Size | State | Where |
 |---|---|---|---|---|
-| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); founder tested 12-04: sign-in, backup, stays signed in, two tabs pass; restore not tried by hand | `broken_promises/round1_2026-12-04_audit.md` §1 |
+| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`); founder tested 12-04: sign-in, backup, stays signed in, two tabs pass; restore not tried by hand | `round1_2026-12-04_audit.md` §1 |
 | 2 | Matrix rain background never loads (wrong script path) | 1 line | built `02d0e93` (folded into sign-in build) | §2a |
-| 3 | Test Firestore queries + debug logging run on every new tab | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
-| 4 | Signed-in email inserted with `innerHTML` | 1 line | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
+| 3 | Test Firestore queries + debug logging run on every new tab | small | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`) | §3 |
+| 4 | Signed-in email inserted with `innerHTML` | 1 line | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`) | §3 |
 | 5 | Community tasks: keep, fix (sync completes/deletes) or remove? They show users' to-dos to strangers | — | decide | §2b, §2c |
-| 6 | Cloud import doesn't refresh the screen; also restore reads a different place than backup writes, so it always finds nothing | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §2d |
-| 7 | Two open new tabs overwrite each other's data locally, for every user (not only a cloud problem); cloud backup is one 1 MB doc per user | — | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); typing during another tab's change untested | §2e |
-| 8 | Mixpanel tracking committed but not released; missing pieces (storage permission, install events, dead link) | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) (storage permission, install/update events, dead link fixed) | §3 |
+| 6 | Cloud import doesn't refresh the screen; also restore reads a different place than backup writes, so it always finds nothing | small | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`) | §2d |
+| 7 | Two open new tabs overwrite each other's data locally, for every user (not only a cloud problem); cloud backup is one 1 MB doc per user | — | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`); typing during another tab's change untested | §2e |
+| 8 | Mixpanel tracking committed but not released; missing pieces (storage permission, install events, dead link) | small | built `02d0e93` (sign-in report: `../../execution/2026-12-04-sign-in.report.md`) (storage permission, install/update events, dead link fixed) | §3 |
 | 9 | `background.js` copy-paste, `tabs` permission only for menu visibility | small | batch | §3 |
-| 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | released: policy live 12-04 (`landing-page/`, Hosting `c7bb01bc`) | `execution/2026-12-04-sign-in.plan.md` |
-| 11 | Same failure twice (#1, #2): a feature shipped without checking the released build. A small smoke script (load extension, fail on console errors/404s) would catch it | small | open | `execution/2026-12-04-sign-in.plan.md` *Has this happened before?* |
+| 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | released: policy live 12-04 (`landing-page/`, Hosting `c7bb01bc`) | `../../execution/2026-12-04-sign-in.plan.md` |
+| 11 | Same failure twice (#1, #2): a feature shipped without checking the released build. A small smoke script (load extension, fail on console errors/404s) would catch it | small | open | `../../execution/2026-12-04-sign-in.plan.md` *Has this happened before?* |
 | 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | released: rules published by founder 2026-12-04 | sign-in report |
 
-| 13 | OAuth consent screen in Testing: only listed test users could sign in | — | released: in production 12-04 (founder) | releases.md |
+| 13 | OAuth consent screen in Testing: only listed test users could sign in | — | released: in production 12-04 (founder) | `../releases.md` |
 
 Rows 1-4, 6-8: **released?** 1.3.0 submitted 12-04 13:35, `PENDING_REVIEW` (`npm run release:status`). Move them to *Done* once it's `PUBLISHED`.
 

@@ -23,7 +23,7 @@ the next pass easier rather than a decision made once.
 | One standing list of what's broken, in priority order, with a state per row (open, decide, ticketed, batch, fixed, wontfix) | system | `issues.md` (`8daaa7b`) |
 | Triage rule: anything touching sign-in, data or the store, or with more than one fix, gets a ticket; one-fix small things are batched into one "small fixes" build with no ticket; product choices go to **decide** first | rule | Top of `issues.md` |
 | The list lives outside any round folder, because rounds come and go and the list spans them all | choice | `issues.md`; `broken_promises/README.md` points to it |
-| The steps skill reads its items from `issues.md` (it pointed at `insights-*.md` files that never existed) | fix | `.agents/skills/steps/` (`8daaa7b`) |
+| The steps skill reads its items from `issues.md` (it pointed at `insights-*.md` files that never existed) | fix | `.claude/skills/steps/` (`8daaa7b`) |
 
 **Why triage happened on the spot, without a separate prioritization pass.** The nine items were easy to rank: one
 blocks a promised feature (sign-in), a few are one-liners, and one is the founder's call. A separate pass is worth it
@@ -51,7 +51,7 @@ much of this is done", at a glance; which issue sits in which ticket is detail t
 |---|---|---|
 | A founder section at the top of `issues.md`: one progress line (done of total, one emoji per issue) and three plain lines: now, waiting on you, next. No issue numbers | system | `issues.md` |
 | A divider; everything below it is Claude's working detail (rows, ticket mapping, states, sources) | rule | `issues.md` |
-| Ticket and build steps update the founder section, not a numbers block | fix | `.agents/skills/steps/ticket.md`, `build.md` |
+| Ticket and build steps update the founder section, not a numbers block | fix | `.claude/skills/steps/ticket.md`, `build.md` |
 
 Borrowed in spirit from maxmemory (*For the founder* on top, Claude's detail under it; emoji status keys from its
 `status.md` files), without a separate status file.
@@ -98,3 +98,28 @@ setup was one-time.
 **Used later?** *(open)* At the next release: does it go upload → Privacy tab → submit without the founder hitting the
 missing-fields wall? Does the session ask once, up front, for the outward steps ("deploy and upload?") instead of
 being blocked one at a time?
+
+---
+
+## 4. Dec 4: the repo didn't say where anything lives
+
+**What we faced.** After a day of work the root held the extension's files, a landing page folder, research, tickets,
+an old `reports/` folder, a stale checklist, and step prompts in `.agents/`, a folder Claude Code doesn't read. The
+issues list sat at `research/` top level although it came from one research round. The founder asked for a light
+cleanup.
+
+**What we changed, and where:**
+
+| What | Kind | Where |
+|---|---|---|
+| Extension moved into `chrome-extension/`, like maxmemory; `landing-page/` kept its name (it's a marketing + policy site, not an app like maxmemory's `webapp/`) | system | repo root, `README.md` *Repository layout* |
+| Issues list moved into the round it came from | choice (founder) | `research/broken_promises/issues.md` |
+| Step prompts moved to where Claude Code finds skills | fix | `.claude/skills/steps/` |
+| A short `CLAUDE.md`: where status, steps, releases and friction live | system | `CLAUDE.md` |
+| March data review folded into the round as round 0; `project.md` (old done-list) removed; `README.md` back to UTF-8 | cleanup | `research/broken_promises/` |
+
+**Open question this reopens:** entry 1 put the list outside any round because it "spans rounds". With it inside
+`broken_promises/`, a later round on a different question (desire paths) would start its own list. Fine while there's
+one round; revisit when a second round produces issues.
+
+**Used later?** *(open)* Does a new session find the issues list and steps from `CLAUDE.md` without being told?

@@ -1,14 +1,14 @@
 # The research step: answer one question well enough to build on, and bring the founder what deciding takes
 
-The founder answered **"research"** to an item (from `research/issues.md`, a research folder, or in his own
+The founder answered **"research"** to an item (from `research/broken_promises/issues.md`, a research folder, or in his own
 words). Your job is to answer the question behind it well enough that a ticket can be written from your answer, and
 to email him what deciding takes. **Your job ends with the answer and the email.** Don't write tickets, build,
 publish, send email or contact users.
 
 Matrix Todo Tab is a free Chrome extension that replaces the new tab page with a Matrix-themed todo list, plus
 notes, documents and a diagram canvas. Data lives in `localStorage`; optional Google sign-in backs it up to
-Firestore (through a sandboxed iframe, `js/sandbox.js`). "Community tasks" (on by default) copies every new task,
-anonymously, into a global Firestore `tasks` collection. Mixpanel telemetry was added 2026-12-03 (`js/mixpanel.js`),
+Firestore (chrome.identity + bundled Firebase, `chrome-extension/js/cloud.js`). "Community tasks" (on by default) copies every new task,
+anonymously, into a global Firestore `tasks` collection. Mixpanel telemetry was added 2026-12-03 (`chrome-extension/js/mixpanel.js`),
 so behavioural data starts that day. The founder works alone.
 
 **Two ways this runs.** *As an agent:* the session the founder talks to started you with this file and the item;
@@ -29,7 +29,7 @@ held; most loose numbers didn't. Expect the same here.
 
 ## First: which way in
 
-Read `research/issues.md` and the README of any research folder the item touches. Then pick one, and
+Read `research/broken_promises/issues.md` and the README of any research folder the item touches. Then pick one, and
 say which in your first lines:
 
 - **Reopen:** a folder exists and a new fact touches its claims. Start from the claims it touches and test those.
@@ -63,7 +63,7 @@ re-run it.**
 **The founder's own data is mixed in** (`task-<uuid>` ids from 2026-03-28 on, Upwork/scraper
 tasks earlier). Leave it out of counts, or say you couldn't.
 
-**Before writing a problem as open, check whether it's already known:** search `execution/`, `reports/` and git
+**Before writing a problem as open, check whether it's already known:** search `execution/`, `research/` and git
 history for its own words.
 
 ## When to stop

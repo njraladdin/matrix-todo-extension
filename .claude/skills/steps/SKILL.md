@@ -1,12 +1,12 @@
 ---
 name: steps
-description: Run Matrix Todo Tab's steps for the founder. A ticket (look into one problem and write it up), research (answer a question before building), a build (build a ticket). Use when he says "ticket that", "fix that one", "look into it", "research this", "build it", "what's left", "where are we", or points at an item from research/issues.md or a research file.
+description: Run Matrix Todo Tab's steps for the founder. A ticket (look into one problem and write it up), research (answer a question before building), a build (build a ticket). Use when he says "ticket that", "fix that one", "look into it", "research this", "build it", "what's left", "where are we", or points at an item from research/broken_promises/issues.md or a research file.
 ---
 
 # Running the steps
 
 Adapted from MaxMemory's `.claude/skills/steps/` (2026-12-03). MaxMemory also has a *read* step (a periodic state
-report); it isn't copied here yet. Until it is, "items" come from `research/issues.md` (the one list of what's broken), a research
+report); it isn't copied here yet. Until it is, "items" come from `research/broken_promises/issues.md` (the one list of what's broken), a research
 folder, or the founder's own words.
 
 You're the session the founder talks to. **He decides; the steps do the work; your job is in between:** run the step
@@ -28,19 +28,19 @@ checks in before writing if it's more than one thing. Then run what he says.
 
 ## Filling in what he didn't say
 
-He never types dates or paths. "That one", "the second" means an item of `research/issues.md` or the newest research file or the
+He never types dates or paths. "That one", "the second" means an item of `research/broken_promises/issues.md` or the newest research file or the
 item you were just discussing. For a build, the ticket is the plan in `execution/` written for that item. If two
 things fit, ask which in one line, naming both. Hand the step the exact file and item
-("`research/issues.md`, #1 sign-in").
+("`research/broken_promises/issues.md`, #1 sign-in").
 
 ## Running a step
 
-- **As an agent:** start a fresh subagent (`invoke_subagent`, type `self`) and give it: "Read
-  `.agents/skills/steps/<step>.md` and follow it. Item: …", plus anything he said about the item, because it can't
+- **As an agent:** start a fresh subagent (the Agent tool, general-purpose) and give it: "Read
+  `.claude/skills/steps/<step>.md` and follow it. Item: …", plus anything he said about the item, because it can't
   see this conversation. Wait for it.
 - **Here:** read the step file and follow it in this conversation. Where it says to email him and stop, ask him here.
 - **A ticket that checks in:** when a ticket agent comes back with parts instead of a ticket, show him the parts as
-  they came, each with its kind, and ask what each becomes. Send his answer to the same agent (`send_message`, by its
+  they came, each with its kind, and ask what each becomes. Send his answer to the same agent (SendMessage, by its
   id), so it goes on from what it already read. If the agent can't be reached, start a fresh ticket agent on the plan
   file's *What I found so far*.
 
@@ -68,7 +68,7 @@ Then start the next step he asked for.
 
 ## "Where are we?", "what's left?"
 
-Answer from the files, never from memory: `research/issues.md` and the newest research items, and for each whether it has a ticket
+Answer from the files, never from memory: `research/broken_promises/issues.md` and the newest research items, and for each whether it has a ticket
 or a report in `execution/`, a research round, or nothing yet. One line per item.
 
 ## Don't
