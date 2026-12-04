@@ -1,3 +1,10 @@
 *.zip
 *.rar
 backup.md
+research/sources/firestore/data/
+research/tools/.env
+research/tools/firestore/serviceAccountKey.json
+__pycache__/
+
+research/tools/mixpanel/.env
+research/sources/mixpanel/data/

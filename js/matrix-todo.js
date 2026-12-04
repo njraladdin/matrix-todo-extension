@@ -6,6 +6,7 @@ import DiagramManager from './diagram-manager.js';
 import DocumentManager from './document-manager.js';
 import ActivityLogManager from './activity-log.js';
 import { saveData, loadData } from './storage.js';
+import { trackEvent, identifyUser, resetUser, isFirstOpen } from './mixpanel.js';
 
 class MatrixTodo {
     constructor() {
@@ -63,6 +64,13 @@ class MatrixTodo {
         this.bindPageContextMenu();
         this.render();
 
+        const allTasks = this.taskManager.tasks || [];
+        trackEvent('New Tab Opened', {
+            first_open: isFirstOpen(),
+            task_count: allTasks.length,
+            open_task_count: allTasks.filter(t => !t.completed).length
+        });
+
         this.currentCategory = 'normal';
 
         this.taskInput.setAttribute('placeholder', 'ADD TASK');
@@ -119,6 +127,7 @@ class MatrixTodo {
         this.globalToggle.addEventListener('change', (e) => {
             this.isGlobalEnabled = e.target.checked;
             saveData('globalTodosEnabled', this.isGlobalEnabled);
+            trackEvent('Anonymous Todos Toggled', { enabled: this.isGlobalEnabled });
             
             if (this.isGlobalEnabled) {
                 this.globalTodosContainer.style.display = 'block';
@@ -162,6 +171,7 @@ class MatrixTodo {
             whatsNewButton.addEventListener('click', () => {
                 console.log('What\'s New button clicked!');
                 this.whatsNewModal.showWhatsNewModal();
+                trackEvent('Whats New Opened');
             });
         } else {
             console.error('What\'s New button not found!');
@@ -221,9 +231,12 @@ class MatrixTodo {
             if (!event.data) return;
             if (event.data.type === 'authState') {
                 this.currentUser = event.data.user;
+                if (this.currentUser) identifyUser(this.currentUser);
+                else if (localStorage.getItem('matrix-mp-user-id')) resetUser();
                 this.updateAuthUI();
             } else if (event.data.type === 'authError') {
                 this.showAuthError(event.data.error);
+                trackEvent('Auth Error', { error: String(event.data.error || '').slice(0, 200) });
             }
         });
         // Request current auth state on load
@@ -268,6 +281,7 @@ class MatrixTodo {
 
         this.openAuthModal = () => {
             this.authModal.classList.add('active');
+            trackEvent('Auth Modal Opened', { logged_in: Boolean(this.currentUser) });
             this.renderAuthModal();
         };
         this.closeAuthModal = () => {
@@ -385,6 +399,7 @@ class MatrixTodo {
                         'matrix-diagram-connections'
                     ];
                     this._importResults = {};
+                    trackEvent('Cloud Import Clicked');
                     for (const k of this._importKeysQueue) {
                         this.sandbox.contentWindow.postMessage({ type: 'getUserData', key: k }, '*');
                     }
@@ -428,6 +443,7 @@ class MatrixTodo {
                 loginBtn.style.borderRadius = '4px';
                 loginBtn.addEventListener('click', () => {
                     this.authContent.innerHTML = '<div style="color:var(--matrix-green);margin-top:10px;">Opening Google sign-in...</div>';
+                    trackEvent('Login Clicked');
                     this.sandbox.contentWindow.postMessage({ type: 'loginWithGoogle' }, '*');
                 });
                 this.authContent.appendChild(loginBtn);
@@ -558,6 +574,8 @@ class MatrixTodo {
             });
         }
 
+        trackEvent(nextTask ? 'Current Task Set' : 'Current Task Unset');
+
         if (nextTask) {
             this.activityLogManager.logTaskEvent('set_current', nextTask, {
                 previousCurrentTaskId: previousTaskId
@@ -568,6 +586,11 @@ class MatrixTodo {
     addTask(text) {
         const task = this.taskManager.addTask(text);
         this.activityLogManager.logTaskEvent('added', task, {}, task.timestamp);
+        trackEvent('Task Added', {
+            text_length: text.length,
+            has_group: /#\w/.test(text),
+            task_count: this.taskManager.tasks.length
+        });
 
         if (this.isGlobalEnabled) {
             this.sandbox.contentWindow.postMessage({ type: "addTask", task }, "*");
@@ -582,6 +605,10 @@ class MatrixTodo {
         const updatedTask = this.taskManager.toggleTask(id);
         
         if (updatedTask) {
+            trackEvent(updatedTask.completed ? 'Task Completed' : 'Task Uncompleted', {
+                age_hours: updatedTask.timestamp ? Math.round((Date.now() - new Date(updatedTask.timestamp).getTime()) / 36e5) : null,
+                was_current: previousCurrentTaskId === id
+            });
             this.activityLogManager.logTaskEvent(updatedTask.completed ? 'completed' : 'uncompleted', updatedTask, {
                 previousCompleted: previousTask ? previousTask.completed : null,
                 nextCompleted: updatedTask.completed
@@ -623,6 +650,7 @@ class MatrixTodo {
                 });
             }
 
+            trackEvent('Task Deleted', { was_completed: Boolean(deletedTask.completed) });
             this.activityLogManager.logTaskEvent('deleted', deletedTask, {
                 reason: 'single_delete'
             });
@@ -1166,6 +1194,7 @@ class MatrixTodo {
                     e.stopPropagation();
                     
                     const action = item.getAttribute('data-action');
+                    trackEvent('Item Created', { kind: String(action).replace('add-', ''), source: 'page_menu' });
                     
                     if (action === 'add-note') {
                         this.notesManager.addNote(position.x, position.y);
@@ -1200,6 +1229,7 @@ class MatrixTodo {
         try {
             chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 console.log("Received message from extension:", message);
+                trackEvent('Item Created', { kind: message.action, source: 'browser_menu' });
                 
                 if (message.action === "addNote") {
                     // Create note in the center of the screen when triggered from extension

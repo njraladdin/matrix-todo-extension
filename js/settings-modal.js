@@ -1,3 +1,4 @@
+import { trackEvent } from './mixpanel.js';
 import { saveData, loadData } from './storage.js';
 import { generateId } from './id.js';
 import { ACTIVITY_LOG_KEY } from './activity-log.js';
@@ -36,12 +37,14 @@ class SettingsModal {
         if (this.downloadDataButton) {
             this.downloadDataButton.addEventListener('click', () => {
                 this.downloadAllData();
+                trackEvent('Data Exported');
             });
         }
 
         if (this.importDataButton) {
             this.importDataButton.addEventListener('click', () => {
                 this.importPastedData();
+                trackEvent('Data Import Clicked');
             });
         }
 
@@ -64,6 +67,7 @@ class SettingsModal {
     
     openModal() {
         this.modal.classList.add('active');
+        trackEvent('Settings Opened');
         this.renderHistory();
         this.renderExportStatus();
         this.renderImportStatus();
