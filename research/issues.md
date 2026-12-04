@@ -1,18 +1,27 @@
 # Issues: the one list of what's broken
 
-**One row per broken promise, in the order we'll work them.** Research rounds add rows; the ticket and build steps
-update *State*. When something is fixed, keep the row (State = fixed, with the commit) until its release is in
-`releases.md`, then delete it. This file answers "what's left" and "where are we": nobody should have to hold it in
-their head.
+## At a glance (updated 2026-12-04)
 
-**How a row moves:**
-- **open** → it's real (seen or reproduced) but nothing's decided.
-- **decide** → it needs the founder's call before anyone can ticket it (one line on the choice).
-- **ticketed** → `execution/<date>-<name>.plan.md` exists. Anything with more than one way to fix it, or that touches
-  sign-in, data or the store, gets a ticket.
-- **batch** → small, obvious, one way to fix it: no ticket, built together in the next "small fixes" build.
-- **fixed** `<commit>` → built, not yet released.
-- **wontfix** → decided not to (one line why), then delete.
+- **In flight:** sign-in ticket (`execution/2026-12-04-sign-in.plan.md`), ready to build with the founder. Covers #1, #3, #4, #6, #7, #8, #10.
+- **Batch (next small-fixes build):** #2, #9
+- **Waiting on the founder:** #5 (community tasks: keep, fix or remove)
+- **Open:** #11
+- **Built, not released:** none · **Released:** none yet
+
+**One row per broken promise, in the order we'll work them.** Research rounds add rows. Whoever moves a row (ticket
+step, build step, a release) updates its *State* and the *At a glance* block in the same commit. This file answers
+"what's left" and "where are we": nobody should have to hold it in their head.
+
+**How a row moves:** open / decide → ticketed or batch → built → released → *Done*.
+- **open**: it's real (seen or reproduced) but nothing's decided.
+- **decide**: it needs the founder's call before anyone can ticket it (one line on the choice).
+- **ticketed** `<plan file>`: anything with more than one way to fix it, or that touches sign-in, data or the store,
+  gets a ticket. Rows folded into another row's ticket say "in #N's ticket".
+- **batch**: small, obvious, one way to fix it: no ticket, built together in the next "small fixes" build.
+- **built** `<commit>`: in the code, not yet in the store.
+- **released** `<version, date>`: live for users; the row moves to *Done* (one line), and the release gets a row in
+  `releases.md` once that file exists (start it at the first release).
+- **wontfix**: decided not to (one line why), then move to *Done*.
 
 | # | Issue | Size | State | Where |
 |---|---|---|---|---|
@@ -27,3 +36,7 @@ their head.
 | 9 | `background.js` copy-paste, `tabs` permission only for menu visibility | small | batch | §3 |
 | 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | in #1's ticket: builder drafts, founder edits (12-04) | `execution/2026-12-04-sign-in.plan.md` |
 | 11 | Same failure twice (#1, #2): a feature shipped without checking the released build. A small smoke script (load extension, fail on console errors/404s) would catch it | small | open | `execution/2026-12-04-sign-in.plan.md` *Has this happened before?* |
+
+## Done
+
+*(Released or wontfix rows, newest first, one line each: # · issue · version/date or why.)*

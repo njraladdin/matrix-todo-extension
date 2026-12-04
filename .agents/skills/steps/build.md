@@ -50,6 +50,8 @@ ticket adds. Say plainly what you couldn't check (e.g. Google sign-in needs the 
 
 ## The report
 
+When the build is committed, set the ticket's rows in `research/issues.md` to **built** (with the commit) and update its *At a glance* block.
+
 Write `execution/<ticket name>.report.md`: what changed for users; what the re-check changed; the decisions you made
 and how to undo each; the evidence; *how this run went* (what you read and ran, what you couldn't check, where you
 departed from this file) and anything in the repo or tools that was costly or misleading; what's not done and why;

@@ -21,3 +21,16 @@ edges quickly. What would refute it: a ticket that grows so wide it stalls, or t
 Claude's note: this is about grouping work into tickets, not about keeping lists at all. issues.md (what's broken)
 still earns its place: it's what you ticket *from*. And releases.md is a different thing from a plan: it records
 what already shipped and when, so it's worth adding at the first store release, not before.
+
+---
+
+2026-12-04 (founder): wants to see at a glance what's ticketed, what's done and what's released. Usual status.md
+feels too heavy here.
+
+Chosen for now: no separate tickets list and no status.md. issues.md gets an *At a glance* block at the top (in
+flight, batch, waiting on founder, built, released) and its State column runs through to built → released → Done.
+The ticket and build steps update both (lines added to ticket.md and build.md).
+
+Status: deferred, not decided. A separate tickets list earns its place when issues.md gets unwieldy, e.g. several
+tickets in flight at once, or one ticket covering so many rows that its progress can't be read from the rows. If
+the founder still has to ask "where are we", that's the signal.

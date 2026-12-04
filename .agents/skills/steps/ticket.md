@@ -74,6 +74,7 @@ End the ticket with ***How this run went***, for the session that started you: w
 couldn't do or check, and where you departed from this file and why.
 
 Save it as `execution/<date>-<short-name>.plan.md`.
+Then set the item's row in `research/issues.md` to **ticketed** (with the plan file; rows it absorbs say "in #N's ticket") and update its *At a glance* block.
 
 ## The email to the founder
 
