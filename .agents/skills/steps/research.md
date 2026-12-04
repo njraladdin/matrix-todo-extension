@@ -1,6 +1,6 @@
 # The research step: answer one question well enough to build on, and bring the founder what deciding takes
 
-The founder answered **"research"** to an item (from an insights file, `research/insights-<date>.md`, or in his own
+The founder answered **"research"** to an item (from `research/issues.md`, a research folder, or in his own
 words). Your job is to answer the question behind it well enough that a ticket can be written from your answer, and
 to email him what deciding takes. **Your job ends with the answer and the email.** Don't write tickets, build,
 publish, send email or contact users.
@@ -29,7 +29,7 @@ held; most loose numbers didn't. Expect the same here.
 
 ## First: which way in
 
-Read the newest `research/insights-*.md` and the README of any research folder the item touches. Then pick one, and
+Read `research/issues.md` and the README of any research folder the item touches. Then pick one, and
 say which in your first lines:
 
 - **Reopen:** a folder exists and a new fact touches its claims. Start from the claims it touches and test those.
@@ -60,7 +60,7 @@ Where to look:
 **A claim inherited from an earlier round, another folder, a ticket or the founder's memory is unchecked until you
 re-run it.**
 
-**The founder's own data is mixed in** (see the insights file: `task-<uuid>` ids from 2026-03-28 on, Upwork/scraper
+**The founder's own data is mixed in** (`task-<uuid>` ids from 2026-03-28 on, Upwork/scraper
 tasks earlier). Leave it out of counts, or say you couldn't.
 
 **Before writing a problem as open, check whether it's already known:** search `execution/`, `reports/` and git

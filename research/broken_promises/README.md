@@ -17,4 +17,6 @@ that will break, before looking for anything new to build.
 
 - `round1_2026-12-04_audit.md`: full audit, plus what to port from `maxmemory/research`.
 
+The working list of these issues, with state and order, is `../issues.md`.
+
 Earlier: `../../reports/data-handling-review-2026-03-28.md`.

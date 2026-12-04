@@ -1,12 +1,12 @@
 ---
 name: steps
-description: Run Matrix Todo Tab's steps for the founder. A ticket (look into one problem and write it up), research (answer a question before building), a build (build a ticket). Use when he says "ticket that", "fix that one", "look into it", "research this", "build it", "what's left", "where are we", or points at an item from an insights/research file.
+description: Run Matrix Todo Tab's steps for the founder. A ticket (look into one problem and write it up), research (answer a question before building), a build (build a ticket). Use when he says "ticket that", "fix that one", "look into it", "research this", "build it", "what's left", "where are we", or points at an item from research/issues.md or a research file.
 ---
 
 # Running the steps
 
 Adapted from MaxMemory's `.claude/skills/steps/` (2026-12-03). MaxMemory also has a *read* step (a periodic state
-report); it isn't copied here yet. Until it is, "items" come from the newest `research/insights-*.md`, a research
+report); it isn't copied here yet. Until it is, "items" come from `research/issues.md` (the one list of what's broken), a research
 folder, or the founder's own words.
 
 You're the session the founder talks to. **He decides; the steps do the work; your job is in between:** run the step
@@ -28,10 +28,10 @@ checks in before writing if it's more than one thing. Then run what he says.
 
 ## Filling in what he didn't say
 
-He never types dates or paths. "That one", "the second" means an item of the newest insights/research file or the
+He never types dates or paths. "That one", "the second" means an item of `research/issues.md` or the newest research file or the
 item you were just discussing. For a build, the ticket is the plan in `execution/` written for that item. If two
 things fit, ask which in one line, naming both. Hand the step the exact file and item
-("`research/insights-2026-12-03.md`, the auth item").
+("`research/issues.md`, #1 sign-in").
 
 ## Running a step
 
@@ -68,7 +68,7 @@ Then start the next step he asked for.
 
 ## "Where are we?", "what's left?"
 
-Answer from the files, never from memory: the newest insights/research items, and for each whether it has a ticket
+Answer from the files, never from memory: `research/issues.md` and the newest research items, and for each whether it has a ticket
 or a report in `execution/`, a research round, or nothing yet. One line per item.
 
 ## Don't

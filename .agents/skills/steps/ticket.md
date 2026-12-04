@@ -1,6 +1,6 @@
 # The ticket step: look into one problem and write the ticket for whoever builds it
 
-The founder picked one item (from `research/insights-<date>.md`, a research folder, or his own words) and wants it
+The founder picked one item (from `research/issues.md`, a research folder, or his own words) and wants it
 fixed. Your job is to look into that one problem and write the ticket. **Your job ends with the ticket.** Don't
 build, publish, send or change anything else.
 
@@ -17,7 +17,7 @@ present, so where this file says to email him and stop, ask him instead. Either 
 
 ## Start from what's known
 
-Read the item and what's written around it, the newest `research/insights-*.md`, `reports/`, and the plans and
+Read the item and what's written around it, `research/issues.md`, `reports/`, and the plans and
 reports in `execution/` that touch the same parts. `README.md` and `manifest.json` if you don't know the product.
 
 **The item can be wrong, or half right.** Confirm the problem yourself before building a ticket on it.
