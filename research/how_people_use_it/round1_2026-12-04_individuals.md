@@ -25,6 +25,10 @@ to pick from.
    or non-Latin names (Portuguese, Hungarian, Chinese, Korean users hit it), the `#<group_name>` hint gets typed
    literally, and `!URGENT` in capitals is ignored. It's a batch-sized fix.
 
+**Founder, 2026-12-04:** going with the recommendation: A plus the edit ticket
+(`../../execution/2026-12-04-edit-task.plan.md`), and next, what the product could become and cheap experiments for
+more data (round 2).
+
 **Where the research stands:** one round, from the community tasks only (no Mixpanel from real users yet: 1.3.0 is
 still in review). Twelve people read closely; the counts across everyone are rough because there's no user id.
 

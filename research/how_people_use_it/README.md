@@ -19,6 +19,11 @@ to pick, not a build.
 - **Now:** in November 2026 about half a dozen people added tasks, three or four of them in a way that looks like
   regular use. Mixpanel from 1.3.0 is the next look at them.
 
+**Next (round 2):** deepen the project board first (edit in place is ticketed:
+`../../execution/2026-12-04-edit-task.plan.md`), test "a list that knows what's due" next; ship shape flags and
+missing events in Mixpanel with the edit build, read the regulars' timelines two weeks after 1.3.0, and ask users
+only with the founder's go.
+
 ## Ledger
 
 | Claim | Status | Source |
@@ -41,6 +46,7 @@ to pick, not a build.
 | Round | Question | File |
 |---|---|---|
 | 1 | Who uses it, read one person at a time; which desire paths show | `round1_2026-12-04_individuals.md` |
+| 2 | What it could become (four directions), and cheap experiments for more data | `round2_2026-12-04_directions_and_experiments.md` |
 
 **Scripts** (all read the cached export, no Firestore reads, print no task text): `people.py` (sittings and likely
 people; `--dump DIR` writes text to a folder outside the repo for reading), `signals.py` (desire-path counts),
