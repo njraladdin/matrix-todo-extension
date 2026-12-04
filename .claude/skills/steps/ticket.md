@@ -18,7 +18,7 @@ present, so where this file says to email him and stop, ask him instead. Either 
 ## Start from what's known
 
 Read the item and what's written around it, `research/broken_promises/issues.md`, the research folder it came from, and the plans and
-reports in `execution/` that touch the same parts. `README.md` and `chrome-extension/manifest.json` if you don't know the product.
+reports in `execution/built/` that touch the same parts. `README.md` and `chrome-extension/manifest.json` if you don't know the product.
 
 **The item can be wrong, or half right.** Confirm the problem yourself before building a ticket on it.
 

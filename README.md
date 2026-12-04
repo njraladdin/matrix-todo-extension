@@ -71,6 +71,6 @@ Based on [@joshuawolk](https://x.com/joshuawolk/status/1850408475643502847)'s de
 | `landing-page/` | getmatrixtodo.web.app (Vite + React) and its privacy policy, on Firebase Hosting |
 | `firestore.rules` | Firestore security rules for project `matrix-todo-landing-page` (published from the Firebase console) |
 | `research/` | Research rounds, the issues list (`research/broken_promises/issues.md`), releases and the friction log |
-| `execution/` | Tickets (`*.plan.md`) and build reports (`*.report.md`) |
+| `execution/` | Tickets not built yet (`*.plan.md`). Built ones move with their report (`*.report.md`) to `execution/built/`; dropped or replaced ones to `execution/archive/` |
 | `.claude/skills/steps/` | The ticket / research / build steps for Claude Code |
 

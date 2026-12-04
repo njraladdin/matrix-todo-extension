@@ -3,7 +3,7 @@
 ## For the founder (updated 2026-12-04)
 
 **Plan:** go wide, then narrow. Every path below ships in a small version in one release (1.4.0, ticket
-`../../execution/2026-12-04-wide-release.plan.md`) together with the tracking that shows who takes it. **Two weeks
+`../../execution/built/2026-12-04-wide-release.plan.md`) together with the tracking that shows who takes it. **Two weeks
 after 1.4.0 is live**, we rank the paths by how many devices take each and how often those devices come back, and go
 narrow on the best one (the "vein").
 
@@ -62,7 +62,7 @@ share. Then read the takers' timelines one by one before deciding: counts this s
 
 | # | Path | Layer | Who (round 1) | Points to | Signal (Mixpanel, no text) | State | Where |
 |---|---|---|---|---|---|---|---|
-| 1 | Retype a task to change it: reword, fix a typo, add a group or urgency | 2 | 125 likely people: 168 edits, 16 re-filings, 4 urgency, 66 duplicates within 3 min. The game student, the marketing coordinator, the cert keeper, the routine writer | Edit in place; re-file by editing the tag | `Task Edited`; `Task Added.is_retype` should fall | ticketed | `../../execution/2026-12-04-edit-task.plan.md`, in the 1.4.0 ticket |
+| 1 | Retype a task to change it: reword, fix a typo, add a group or urgency | 2 | 125 likely people: 168 edits, 16 re-filings, 4 urgency, 66 duplicates within 3 min. The game student, the marketing coordinator, the cert keeper, the routine writer | Edit in place; re-file by editing the tag | `Task Edited`; `Task Added.is_retype` should fall | ticketed | `../../execution/built/2026-12-04-edit-task.plan.md`, in the 1.4.0 ticket |
 | 2 | Tags that don't take | 1 | 72 tasks, 41 people (13 `!URGENT`, 17 `#<...>`, 8 non-Latin, ~8 cut at an accent, 15 `#2` as group) | Fix the parser | `Task Added.tag_failed` should fall to ~0 | ticketed | `../broken_promises/issues.md` #14, in the 1.4.0 ticket |
 | 3 | Type the group heading first (a lone `#group` becomes a `[BLANK]` task) | 1 | 43 tasks, 13 people; the exam candidate 17 times | A lone `#group` makes an empty heading | `Group Created {empty: true}` | ticketed | 1.4.0 ticket |
 | 4 | Dates, days and times in the text | 2 | 197 tasks, 74 people (44 with a clock time). The cert keeper (21 of 22), the game student (59), the marketing coordinator, the office admin | Due dates; "today / this week"; reminders later | `Task Added.has_date_like`; `Due Date Hint Shown` / `Clicked` | ticketed (painted door, founder yes 12-04) | 1.4.0 ticket |

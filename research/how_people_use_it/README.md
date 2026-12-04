@@ -20,7 +20,7 @@ to pick, not a build.
   regular use. Mixpanel from 1.3.0 is the next look at them.
 
 **Next (round 2):** deepen the project board first (edit in place is ticketed:
-`../../execution/2026-12-04-edit-task.plan.md`), test "a list that knows what's due" next; ship shape flags and
+`../../execution/built/2026-12-04-edit-task.plan.md`), test "a list that knows what's due" next; ship shape flags and
 missing events in Mixpanel with the edit build, read the regulars' timelines two weeks after 1.3.0, and ask users
 only with the founder's go.
 
@@ -30,7 +30,7 @@ customization and "organize or do" can't be read from the data; they're hunch ro
 round's experiments as ideas under them.
 
 **The working list is `desire_paths.md`** (seen wants and hunches, each with its ideas) (like `../broken_promises/issues.md`): every path, its layer, its
-Mixpanel signal and its state. 1.4.0 ships a small version of each (`../../execution/2026-12-04-wide-release.plan.md`);
+Mixpanel signal and its state. 1.4.0 ships a small version of each (`../../execution/built/2026-12-04-wide-release.plan.md`);
 the checkpoint two weeks after it picks the vein.
 
 ## Ledger

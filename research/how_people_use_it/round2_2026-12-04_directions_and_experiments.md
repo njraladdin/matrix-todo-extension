@@ -27,7 +27,7 @@ experiments are how to test them.
 
 **Your answer to round 1, as recorded:** Founder, 2026-12-04: go with the recommendation, A (watch the regulars in
 Mixpanel after 1.3.0) plus a ticket for editing a task in place (written:
-`execution/2026-12-04-edit-task.plan.md`); then this step.
+`execution/built/2026-12-04-edit-task.plan.md`); then this step.
 
 ---
 

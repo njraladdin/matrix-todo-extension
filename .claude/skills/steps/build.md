@@ -58,6 +58,11 @@ departed from this file) and anything in the repo or tools that was costly or mi
 how it ships (bump `chrome-extension/manifest.json` version, then the order in `research/releases.md`; a What's New entry in `chrome-extension/js/whats-new-modal.js`
 if users should hear of it); and what to watch after (Mixpanel events).
 
+**When the report is written, move the plan and the report together into `execution/built/`** (`git mv`, in the
+same commit as the report's last edit), and change any path to them in the files you touched (`issues.md`,
+`releases.md`, `desire_paths.md`). `execution/` itself holds only tickets not yet built: that's how the founder sees
+what's left without asking.
+
 ## The email to the founder
 
 Put it at the top of the report under *For the founder*, and return it as your final answer:

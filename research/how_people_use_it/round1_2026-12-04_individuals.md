@@ -26,7 +26,7 @@ to pick from.
    literally, and `!URGENT` in capitals is ignored. It's a batch-sized fix.
 
 **Founder, 2026-12-04:** going with the recommendation: A plus the edit ticket
-(`../../execution/2026-12-04-edit-task.plan.md`), and next, what the product could become and cheap experiments for
+(`../../execution/built/2026-12-04-edit-task.plan.md`), and next, what the product could become and cheap experiments for
 more data (round 2).
 
 **Where the research stands:** one round, from the community tasks only (no Mixpanel from real users yet: 1.3.0 is

@@ -69,7 +69,7 @@ Then start the next step he asked for.
 ## "Where are we?", "what's left?"
 
 Answer from the files, never from memory: `research/broken_promises/issues.md` and the newest research items, and for each whether it has a ticket
-or a report in `execution/`, a research round, or nothing yet. One line per item.
+in `execution/` (not built yet) or a report in `execution/built/`, a research round, or nothing yet. One line per item.
 
 ## Don't
 
