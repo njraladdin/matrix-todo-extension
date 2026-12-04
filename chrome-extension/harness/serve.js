@@ -15,6 +15,8 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${port}`);
     let rel = decodeURIComponent(url.pathname);
     if (rel === '/') rel = '/html/matrix-todo.html';
+    // The page talks to an in-memory Firestore (harness/firebase-fake.js), never the real one.
+    if (rel === '/js/vendor/firebase.js') rel = '/harness/firebase-fake.js';
     const file = path.join(root, rel);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
     try {

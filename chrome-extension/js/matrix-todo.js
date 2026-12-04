@@ -5,6 +5,7 @@ import NotesManager from './notes-manager.js';
 import DiagramManager from './diagram-manager.js';
 import DocumentManager from './document-manager.js';
 import ActivityLogManager from './activity-log.js';
+import ChatPanel, { showShareBoard } from './chat.js';
 import { saveData, loadData, onExternalChange, mergeKeepingEdited } from './storage.js';
 import { trackEvent, identifyUser, resetUser, isFirstOpen } from './mixpanel.js';
 import {
@@ -151,6 +152,7 @@ class MatrixTodo {
             } else {
                 this.globalTodosContainer.style.display = 'none';
             }
+            this.chat?.setEnabled(this.isGlobalEnabled);
         });
 
         // Render initial diagram
@@ -195,6 +197,10 @@ class MatrixTodo {
 
         // Initialize Settings Modal
         this.settingsModal = new SettingsModal(this);
+
+        // The CHAT tab on the right edge: only while community tasks are on (same setting)
+        this.chat = new ChatPanel({ openFeedback: (from) => this.settingsModal.openFeedback(from) });
+        this.chat.setEnabled(this.isGlobalEnabled);
 
         // What's New → SEND FEEDBACK opens the feedback box in Settings
         document.querySelector('.updates-popup')?.addEventListener('click', (e) => {
@@ -532,6 +538,7 @@ class MatrixTodo {
                 this.isGlobalEnabled = loadData(key, true) !== false;
                 this.globalToggle.checked = this.isGlobalEnabled;
                 this.globalTodosContainer.style.display = this.isGlobalEnabled ? 'block' : 'none';
+                this.chat?.setEnabled(this.isGlobalEnabled);
                 break;
             default:
                 break;
@@ -653,6 +660,11 @@ class MatrixTodo {
 
     bindContextMenu() {
         this.taskList.addEventListener('contextmenu', (e) => {
+            const groupHeader = e.target.closest('.group-header');
+            if (groupHeader) {
+                this.showGroupMenu(e, groupHeader.textContent.trim());
+                return;
+            }
             const taskItem = e.target.closest('.task-item');
             if (!taskItem) return;
             
@@ -711,6 +723,39 @@ class MatrixTodo {
             };
             document.addEventListener('click', closeMenu);
         });
+    }
+
+    // Right-click on a group heading: SHARE THIS BOARD (says shared boards are coming, counts the click).
+    showGroupMenu(e, group) {
+        e.preventDefault();
+        document.querySelectorAll('.matrix-context-menu').forEach(menu => menu.remove());
+        const menu = document.createElement('div');
+        menu.className = 'matrix-context-menu';
+        menu.innerHTML = '<div class="menu-item" data-action="share-board">SHARE THIS BOARD</div>';
+        document.body.appendChild(menu);
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const x = e.clientX + menu.offsetWidth > window.innerWidth ? window.innerWidth - menu.offsetWidth - 10 : e.clientX;
+        const y = e.clientY + menu.offsetHeight > window.innerHeight ? window.innerHeight - menu.offsetHeight - 10 : e.clientY;
+        menu.style.left = `${x + scrollX}px`;
+        menu.style.top = `${y + scrollY}px`;
+        const closeMenu = (ev) => {
+            if (!menu.contains(ev.target)) {
+                menu.remove();
+                document.removeEventListener('click', closeMenu);
+            }
+        };
+        menu.querySelector('.menu-item').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            menu.remove();
+            document.removeEventListener('click', closeMenu);
+            const groupSize = this.taskManager.tasks.filter(t => !t.heading && (t.group || '').toUpperCase() === group).length;
+            showShareBoard({
+                from: 'group', groupSize, x: e.clientX, y: e.clientY,
+                openFeedback: (from) => this.settingsModal.openFeedback(from)
+            });
+        });
+        document.addEventListener('click', closeMenu);
     }
 
     setCurrentTask(taskId) {
@@ -1470,7 +1515,7 @@ class MatrixTodo {
         // Listen for right-click on the page to show custom context menu
         document.body.addEventListener('contextmenu', (e) => {
             // Skip if right-clicking on a task item or diagram node
-            const taskItem = e.target.closest('.task-item, .subtask-item');
+            const taskItem = e.target.closest('.task-item, .subtask-item, .group-header');
             const diagramNode = e.target.closest('.diagram-block');
             
             if (taskItem || diagramNode) return;

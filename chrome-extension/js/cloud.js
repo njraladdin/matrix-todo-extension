@@ -10,7 +10,8 @@
 
 import {
     initializeApp, getAuth, onAuthStateChanged, signInWithCredential, signOut, GoogleAuthProvider,
-    getFirestore, collection, addDoc, query, where, getDocs, doc, setDoc, getDoc, serverTimestamp
+    getFirestore, collection, addDoc, query, where, getDocs, doc, setDoc, getDoc, serverTimestamp,
+    orderBy, limitToLast, onSnapshot, getCountFromServer
 } from './vendor/firebase.js';
 
 const firebaseConfig = {
@@ -215,4 +216,58 @@ export async function sendFeedback({ text, contact }) {
     };
     if (contact && String(contact).trim()) doc.contact = String(contact).trim().slice(0, 200);
     await addDoc(collection(db, 'feedback'), doc);
+}
+
+// --- chat (1.5.0) ------------------------------------------------------------------------------------------
+// One public room for everyone with community tasks on: chat/{auto} = { text, handle, created, founder? }.
+// The rules (firestore.rules) let anyone read the last 2 days and add a message of that shape; nobody can change or
+// delete one from the extension (the founder deletes from the Firebase console). `founder: true` is only accepted
+// from the founder's signed-in account.
+
+export const FOUNDER_UID = 'i5PesagoDGMwwNq6MoE7alQoFLf2';
+export const CHAT_MAX_LENGTH = 300;
+// A little under the rules' 2 days, so a device clock that runs a bit slow still asks only for what the rules allow.
+const CHAT_WINDOW_MS = 47 * 60 * 60 * 1000;
+const CHAT_LIMIT = 50;
+
+const chatSince = (after = 0) => new Date(Math.max(Date.now() - CHAT_WINDOW_MS, after || 0));
+
+const toChatMessage = (d) => {
+    const data = d.data({ serverTimestamps: 'estimate' });
+    return {
+        id: d.id,
+        text: String(data.text || ''),
+        handle: String(data.handle || ''),
+        founder: data.founder === true,
+        created: data.created && data.created.toMillis ? data.created.toMillis() : Date.now()
+    };
+};
+
+// Live list of the newest 50 messages of the last 2 days, oldest first. Returns the unsubscribe function: only
+// listen while the panel is open (each new message costs one read per open listener).
+export function listenToChat(onMessages, onError) {
+    const q = query(collection(db, 'chat'), where('created', '>', chatSince()), orderBy('created'), limitToLast(CHAT_LIMIT));
+    return onSnapshot(q, (snap) => onMessages(snap.docs.map(toChatMessage)), (e) => {
+        console.error('Chat listener failed:', e);
+        if (onError) onError(e);
+    });
+}
+
+// How many messages arrived after `after` (ms), within the last 2 days. A count costs one read.
+export async function countChatSince(after) {
+    const q = query(collection(db, 'chat'), where('created', '>', chatSince(after)));
+    return (await getCountFromServer(q)).data().count;
+}
+
+// Returns the new message's id (known before the write, so the sender's own message can be told apart at once).
+export function sendChatMessage({ text, handle }) {
+    const ref = doc(collection(db, 'chat'));
+    const message = {
+        text: String(text || '').trim().slice(0, CHAT_MAX_LENGTH),
+        handle: String(handle || '').slice(0, 20),
+        created: serverTimestamp()
+    };
+    if (currentUser && currentUser.uid === FOUNDER_UID) message.founder = true;
+    const write = setDoc(ref, message);
+    return { id: ref.id, written: write };
 }

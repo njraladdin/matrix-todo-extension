@@ -7,5 +7,20 @@
     { "id": "task_demo_4", "text": "BOOK A ROOM FOR THE DEFENCE", "completed": false, "category": "urgent", "group": "THESIS", "timestamp": "2026-12-04T08:03:00.000Z" },
     { "id": "task_demo_5", "text": "LEVEL 3 BOSS FIGHT", "completed": false, "category": "normal", "group": "GAME", "timestamp": "2026-12-04T08:04:00.000Z" },
     { "id": "task_demo_6", "text": "MAIN MENU SOUNDS", "completed": true, "category": "normal", "group": "GAME", "timestamp": "2026-12-04T08:05:00.000Z" }
-  ]
+  ],
+  "__fake_firestore": {
+    "chat": [
+      { "handle": "AGENT-3C1", "text": "anyone else using this for their thesis?", "minutesAgo": 1500 },
+      { "handle": "NIGHTOWL", "text": "day 4 of my streak, 6 tasks left tonight", "minutesAgo": 600 },
+      { "handle": "AGENT-A07", "text": "the rain background is so calming", "minutesAgo": 240 },
+      { "handle": "MATRIX-DEV", "text": "hi all, I make this extension. tell me what you'd want next", "minutesAgo": 95, "founder": true },
+      { "handle": "NIGHTOWL", "text": "shared lists with my study group please", "minutesAgo": 80 },
+      { "handle": "AGENT-F2E", "text": "good luck on the defence whoever booked a room", "minutesAgo": 12 }
+    ],
+    "tasks": [
+      { "id": "c1", "text": "FINISH THE SLIDES", "completed": false, "category": "normal", "group": null, "minutesAgo": 30 },
+      { "id": "c2", "text": "GYM AT 6", "completed": true, "category": "normal", "group": null, "minutesAgo": 50 },
+      { "id": "c3", "text": "CALL GRANDMA", "completed": false, "category": "urgent", "group": null, "minutesAgo": 70 }
+    ]
+  }
 }

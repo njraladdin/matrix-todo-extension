@@ -47,5 +47,26 @@ service cloud.firestore {
                     && request.resource.data.created == request.time;
       allow read, update, delete: if false;
     }
+
+    // Chat (1.5.0): one public room. Anyone can read the last 2 days and add a message; nobody can change or delete
+    // one from the extension (the founder deletes from the Firebase console). `founder: true` (the FOUNDER mark) is
+    // only accepted from the founder's signed-in account. Shape matches sendChatMessage in chrome-extension/js/cloud.js.
+    match /chat/{id} {
+      allow read: if resource.data.created > request.time - duration.value(2, 'd');
+      allow create: if request.resource.data.keys().hasOnly(['text', 'handle', 'created', 'founder'])
+                    && request.resource.data.keys().hasAll(['text', 'handle', 'created'])
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 300
+                    && request.resource.data.handle is string
+                    && request.resource.data.handle.size() > 0
+                    && request.resource.data.handle.size() <= 20
+                    && request.resource.data.created == request.time
+                    && (!('founder' in request.resource.data)
+                        || (request.resource.data.founder == true
+                            && request.auth != null
+                            && request.auth.uid == 'i5PesagoDGMwwNq6MoE7alQoFLf2'));
+      allow update, delete: if false;
+    }
   }
 }

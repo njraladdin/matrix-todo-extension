@@ -19,7 +19,8 @@
             for (const [k, v] of Object.entries(JSON.parse(xhr.responseText))) localStorage.setItem(k, JSON.stringify(v));
         } else note('seed-missing', params.get('seed'));
     }
-    // Community tasks off unless ?community=1 (the requests are blocked anyway; this keeps the page quiet).
+    // Community tasks (and the chat) off unless ?community=1, which also turns them on over a fresh seed's setting.
+    if (fresh && params.has('community')) localStorage.setItem('globalTodosEnabled', 'true');
     if (!params.has('community') && localStorage.getItem('globalTodosEnabled') === null) {
         localStorage.setItem('globalTodosEnabled', 'false');
     }

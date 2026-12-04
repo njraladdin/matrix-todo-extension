@@ -11,6 +11,7 @@ Chrome extension that replaces new tab page with a Matrix-themed todo list.
 - Edit tasks in place, one level of sub-items, pinned tasks that come back each day, turn a task into a note
 - Feedback box in Settings
 - Progress tracking with visual bar
+- Chat: a CHAT tab on the right edge to talk with everyone using the extension (messages stay two days)
 - Community REALTIME tasks sharing: Toggle to view other users' tasks floating in the background, creating a sense of shared digital space and collective productivity
 - Interactive diagram with node connections for visualizing relationships
 
@@ -37,7 +38,9 @@ Visit [getmatrixtodo.web.app](https://getmatrixtodo.web.app) to install directly
 - Right-click a task: set as current, edit, add sub-item, pin, turn into note
 - Click task to complete
 - Hover to show delete button
-- Toggle "Share my tasks anonymously + show others'" (on by default) to share new tasks and see today's tasks from other users
+- Toggle "Share my tasks anonymously + show others'" (on by default) to share new tasks and see today's tasks from other users; the same setting shows the CHAT tab
+- Click CHAT on the right edge to read and write messages; click your name to change it
+- Right-click a group heading: SHARE THIS BOARD (shared boards are coming)
 
 ## Diagram Functionality
 

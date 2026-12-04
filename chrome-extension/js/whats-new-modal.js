@@ -3,6 +3,30 @@ import { saveData, loadData } from './storage.js';
 class WhatsNewModal {
     constructor() {
         this.updates = {
+            'v1-5-0-update': {
+                id: 'v1-5-0-update',
+                title: 'CHAT',
+                features: [
+                    'A CHAT tab on the right edge: talk with everyone using Matrix Todo (messages stay 2 days)',
+                    'Click your name in the chat to change it; hover a message to hide or report it',
+                    'Right-click a group heading: SHARE THIS BOARD (coming soon, tell us if you want it)',
+                    'Turn the chat off with "Share my tasks anonymously + show others\'" in Settings'
+                ],
+                preview: `
+                    <style>
+                        .v150-preview { margin: 24px 0 8px; font-family: monospace; color: var(--matrix-green); letter-spacing: 1px; font-size: 12px; border-left: 1px solid rgba(var(--matrix-green-rgb), 0.2); padding-left: 16px; max-width: 320px; }
+                        .v150-preview .who { opacity: 0.5; font-size: 10px; margin-top: 10px; }
+                        .v150-preview .msg { margin-top: 3px; padding: 3px 8px; border-left: 1px solid rgba(var(--matrix-green-rgb), 0.3); }
+                        .v150-preview .mine { text-align: right; }
+                        .v150-preview .mine .msg { border-left: none; border-right: 1px solid rgba(var(--matrix-green-rgb), 0.3); }
+                    </style>
+                    <div class="v150-preview">
+                        <div class="who">AGENT-7F2 · 2H</div>
+                        <div class="msg">DAY 4 OF MY STREAK</div>
+                        <div class="mine"><div class="who">YOU · NOW</div><div class="msg">NICE. 3 LEFT FOR ME</div></div>
+                    </div>
+                `
+            },
             'v1-4-0-update': {
                 id: 'v1-4-0-update',
                 title: 'EDIT, SUB-ITEMS, PIN',

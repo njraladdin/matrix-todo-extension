@@ -5,5 +5,6 @@ export {
     getAuth, onAuthStateChanged, signInWithCredential, signOut, GoogleAuthProvider
 } from 'firebase/auth/web-extension';
 export {
-    getFirestore, collection, addDoc, query, where, getDocs, doc, setDoc, getDoc, serverTimestamp, Timestamp
+    getFirestore, collection, addDoc, query, where, getDocs, doc, setDoc, getDoc, serverTimestamp, Timestamp,
+    orderBy, limitToLast, onSnapshot, getCountFromServer
 } from 'firebase/firestore';
