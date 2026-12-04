@@ -28,65 +28,56 @@
 </head>
 <body>
     <div class="container">
+        <!-- DRAFT 2026-12-04 for the founder to edit. Not deployed. Check every statement against the release before publishing. -->
         <h1>Privacy Policy for Matrix Todo</h1>
-        <p class="last-updated">Last Updated: March 2024</p>
+        <p class="last-updated">Last Updated: December 2026</p>
 
         <h2>Introduction</h2>
-        <p>Matrix Todo is a Chrome extension that replaces your new tab page with a Matrix-themed todo list. We take your privacy seriously and want to be transparent about our data practices.</p>
+        <p>Matrix Todo is a Chrome extension that replaces your new tab page with a Matrix-themed todo list, notes, documents and diagrams. This policy explains what data it stores, where, and why.</p>
 
-        <h2>Information Collection and Use</h2>
-        <p>Matrix Todo operates entirely locally on your device and collects no personal information. Here's what you should know:</p>
+        <h2>Data stored on your device</h2>
+        <p>Your tasks, notes, documents, diagrams, settings and task history are stored in your browser's local storage on your device. Without signing in, they stay on your device.</p>
+
+        <h2>Optional: Google sign-in and cloud backup</h2>
+        <p>If you choose to sign in with Google:</p>
         <ul>
-            <li>All todo items are stored locally in your browser's localStorage</li>
-            <li>No data is transmitted to external servers</li>
-            <li>No personal information is collected or stored</li>
-            <li>No analytics or tracking systems are implemented</li>
+            <li>We receive your Google account's email address, name and profile picture, through Google's sign-in, and use them to identify your account. We use Firebase Authentication (Google) for this.</li>
+            <li>Your tasks, notes, documents and diagrams are backed up to Google Cloud Firestore under your account, so you can restore them on another device. Only you can access your backup.</li>
+            <li>You can sign out at any time; backups stop when you sign out. To have your account and backup deleted, contact us (below).</li>
         </ul>
 
-        <h2>Data Storage</h2>
-        <p>The extension stores only:</p>
-        <ul>
-            <li>Your todo items</li>
-            <li>The completion status of tasks</li>
-            <li>Task categories (normal/urgent)</li>
-        </ul>
+        <h2>Community tasks</h2>
+        <p>When the "community tasks" setting is on, the text of each new task you add is sent anonymously (with no account or device identifier) to a shared list, and today's tasks from all users are shown in the background of your new tab. Do not add private information to tasks while this setting is on. You can turn it off in Settings; tasks added before that remain in the shared list.</p>
+        <!-- FOUNDER: this paragraph describes today's behaviour. Revisit after deciding whether community tasks stay. -->
+
+        <h2>Usage analytics</h2>
+        <p>We use Mixpanel to understand how the extension is used: for example, when a new tab is opened, a task is added or completed, or a setting is changed, together with your browser, operating system, language, screen width and extension version, and a random device identifier. We never send the content of your tasks, notes, documents or diagrams to Mixpanel. If you sign in, your email address and name are linked to these usage events.</p>
+        <!-- FOUNDER: decide whether Mixpanel should get the email/name at all (js/mixpanel.js identifyUser); if not, drop the last sentence. -->
 
         <h2>Permissions</h2>
-        <p>The extension requires only the following permissions:</p>
         <ul>
-            <li>"chrome://newtab" - To replace the new tab page</li>
-            <li>"storage" - To save your tasks locally</li>
+            <li><strong>New tab override</strong>: to show Matrix Todo on every new tab.</li>
+            <li><strong>Storage</strong>: to keep a device identifier for analytics.</li>
+            <li><strong>Identity</strong>: to sign in with your Google account when you choose to.</li>
+            <li><strong>Context menus and tabs</strong>: to offer "add note / document / diagram block" in the right-click menu on the new tab page.</li>
         </ul>
 
-        <h2>Data Security</h2>
-        <p>Since all data is stored locally on your device using browser localStorage, the security of your data depends on your browser's security. We do not handle any data transmission or external storage.</p>
+        <h2>Sharing</h2>
+        <p>We do not sell your data. Data is processed by the services named above (Google Firebase and Mixpanel) only to provide these features.</p>
 
-        <h2>Changes to Tasks</h2>
-        <p>You can:</p>
+        <h2>Your choices</h2>
         <ul>
-            <li>Add new tasks</li>
-            <li>Mark tasks as complete</li>
-            <li>Delete individual tasks</li>
-            <li>Clear all completed tasks</li>
-            <li>All these changes are stored locally and can be cleared by clearing your browser data</li>
+            <li>Use the extension without signing in, and turn off community tasks, to keep your content on your device.</li>
+            <li>Clear your local data by removing the extension or clearing the browser's site data.</li>
+            <li>Ask us to delete your cloud backup and account data by contacting us.</li>
         </ul>
 
-        <h2>Updates to Privacy Policy</h2>
-        <p>We may update this privacy policy from time to time. Any changes will be reflected in the "Last Updated" date at the top of this policy.</p>
+        <h2>Changes to this policy</h2>
+        <p>We may update this policy. Changes are reflected in the "Last Updated" date above.</p>
 
         <h2>Contact</h2>
-        <p>If you have any questions about this privacy policy, you can contact us at:</p>
-        <ul>
-            <li>Twitter: <a href="https://x.com/aladdinnjr">@aladdinnjr</a></li>
-        </ul>
-
-        <h2>Your Rights</h2>
-        <p>Since we don't collect any personal data, there is no personal information to export or delete. You can remove all stored tasks by:</p>
-        <ul>
-            <li>Using the clear completed tasks shortcut (CTRL + SHIFT + C)</li>
-            <li>Clearing your browser's local storage</li>
-            <li>Uninstalling the extension</li>
-        </ul>
+        <p>Twitter: @aladdinnjr</p>
+        <!-- FOUNDER: Google's OAuth consent screen and the Chrome Web Store need a contact email too. -->
     </div>
 </body>
-</html> 
+</html>
