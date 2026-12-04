@@ -24,7 +24,7 @@
 | Issue | Status |
 |---|---|
 | Anyone can download two years of community tasks | ✅ fixed: rules live (found live 12-04, ruleset updated 14:07 UTC) |
-| Toggle says "show" but also shares your tasks; policy wording off | 🔨 built, rides in 1.4.0 (policy deploys with 1.4.0's) |
+| Toggle says "show" but also shares your tasks; policy wording off | 🔨 built, rides in 1.4.0 (policy wording live 12-04) |
 | Background script is messy, asks for an extra permission (moved in from small fixes) | 🔨 built |
 
 ### Ticket: Wide release (`2026-12-04-wide-release`) · release 1.4.0

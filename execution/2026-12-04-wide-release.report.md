@@ -33,9 +33,8 @@ Firestore rule passed 13 rules tests (Rules API test endpoint, no data touched),
 **Decisions I took:** see below; the ones you might reverse are the due-date link showing only on hover, and sub-items
 not counting toward the progress bar.
 
-**Still needed before submitting:** (1) publish the `feedback` rule and (2) deploy the privacy policy (one line for
-feedback; the deploy also brings 1.3.1's community-tasks wording live). My permission settings blocked me from
-doing either; with your go I'll do both. (3) The store takes 1.4.0 only once 1.3.0's review ends, then the Privacy
+**Done since, with your go (12-04 18:32–18:33 UTC):** the `feedback` rule is published and the privacy policy is
+live (feedback line, plus 1.3.1's community-tasks wording); see `research/releases.md`. **Still needed:** the store takes 1.4.0 only once 1.3.0's review ends, then the Privacy
 tab may need "personal communications" ticked for feedback.
 
 ---
