@@ -65,5 +65,8 @@ wants every item with its status; the now / waiting / next lines were things Cla
 for him to track. Replaced with a table: one row per issue in plain words, a status emoji and word, plus the done
 count. So the rule is *his words and his granularity*: each item, not a summary of items.
 
+**First read (founder, same day):** "looks good", and it felt like the friction was tackled. A weak signal: one
+read, right after the change, with nothing yet moving through the table.
+
 **Used later?** *(open)* Next time he looks at `issues.md`, can he say where things stand from the top section alone,
 without asking or reading the table? Do the steps keep the emoji line in sync with the rows?
