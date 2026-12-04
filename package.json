@@ -3,10 +3,16 @@
   "private": true,
   "description": "Dev tooling only. The extension itself has no build step; this only re-bundles Firebase into js/vendor/firebase.js.",
   "scripts": {
-    "build:firebase": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=chrome110 --outfile=js/vendor/firebase.js"
+    "build:firebase": "esbuild scripts/firebase-entry.js --bundle --format=esm --minify --target=chrome110 --outfile=js/vendor/firebase.js",
+    "release:status": "node scripts/release.js status",
+    "release:package": "node scripts/release.js package",
+    "release": "node scripts/release.js upload",
+    "release:publish": "node scripts/release.js publish"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
     "firebase": "^13.4.0"
-  }
+  },
+  "type": "module"
 }
