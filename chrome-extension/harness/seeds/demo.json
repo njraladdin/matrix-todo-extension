@@ -1,0 +1,11 @@
+{
+  "globalTodosEnabled": false,
+  "matrix-tasks": [
+    { "id": "task_demo_1", "text": "SEND THE INVOICE", "completed": false, "category": "urgent", "group": null, "timestamp": "2026-12-04T08:00:00.000Z" },
+    { "id": "task_demo_2", "text": "WATER THE PLANTS", "completed": true, "category": "normal", "group": null, "timestamp": "2026-12-04T08:01:00.000Z" },
+    { "id": "task_demo_3", "text": "DRAFT CHAPTER TWO", "completed": false, "category": "normal", "group": "THESIS", "timestamp": "2026-12-04T08:02:00.000Z" },
+    { "id": "task_demo_4", "text": "BOOK A ROOM FOR THE DEFENCE", "completed": false, "category": "urgent", "group": "THESIS", "timestamp": "2026-12-04T08:03:00.000Z" },
+    { "id": "task_demo_5", "text": "LEVEL 3 BOSS FIGHT", "completed": false, "category": "normal", "group": "GAME", "timestamp": "2026-12-04T08:04:00.000Z" },
+    { "id": "task_demo_6", "text": "MAIN MENU SOUNDS", "completed": true, "category": "normal", "group": "GAME", "timestamp": "2026-12-04T08:05:00.000Z" }
+  ]
+}

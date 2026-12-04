@@ -17,7 +17,7 @@ narrow on the best one (the "vein").
 | People retype the same items every morning | Pin a task so it comes back unticked each day | 🎫 in the 1.4.0 ticket |
 | People use tasks as notes | Turn a long task into a note | 🎫 in the 1.4.0 ticket |
 | We can't see notes, documents, drags | Track them | 🎫 in the 1.4.0 ticket |
-| We can't hear from anyone | Feedback link in the extension; replies to store reviews | 🎫 link in 1.4.0; review replies drafted, you post them |
+| We can't hear from anyone | A feedback box in the extension, saved to Firestore; replies to store reviews | 🎫 box in 1.4.0; review replies posted 12-04 |
 | People put counts on tasks (game lists, sets) | Nothing yet: watch the flag | 👀 watching |
 | People use the shared wall socially | Nothing: watch | 👀 watching |
 
@@ -53,7 +53,7 @@ share. Then read the takers' timelines one by one before deciding: counts this s
 | 6 | The same items retyped every morning | 2 | 3 people strictly (same text, 3+ days); the office admin daily for 4 weeks, then left; the sales caller | Pinned items that reset each day | `Task Added.same_as_yesterday`; `Task Pinned`; `Pinned Task Reset` | ticketed | 1.4.0 ticket |
 | 7 | Tasks used as notes: rules, brainstorms | 2 | 68 tasks over 80 chars, 32 people. The grammar note-taker, the marketing coordinator. A review praises the notes | Turn a task into a note; are notes found at all? | `Task Converted To Note`; `Note Opened`, `Note Edited` by devices with long tasks | ticketed | 1.4.0 ticket |
 | 8 | What we can't see: notes, documents, diagram, drags between groups | 3 (tracking only) | Everyone; round 1 only sees task adds with sharing on | Nothing to build; see it | `Task Moved {between_groups}`, `Note Opened/Edited`, `Document Opened/Edited` | ticketed | 1.4.0 ticket |
-| 9 | No way to hear from users | 3 | Everyone; no account, no email | Feedback link; store review replies | `Feedback Link Clicked` | ticketed (founder yes 12-04) | 1.4.0 ticket; review replies drafted in the thread, founder posts |
+| 9 | No way to hear from users | 3 | Everyone; no account, no email | Feedback form in Settings, saved to Firestore `feedback` (founder 12-04); store review replies | `Feedback Opened`, `Feedback Sent`; messages in the console | ticketed; review replies posted 12-04 | 1.4.0 ticket, piece H |
 | 10 | Counts on tasks: `(2)`, sets, quantities | 2 | 46 tasks, 24 people. The game collector (current) | A counter on a task | `Task Added.has_count` | watching | — |
 | 11 | The shared wall used socially: jokes, messages, role play | — | A handful; ~8% of tasks are tests or mashing | Nothing yet | `community_enabled` on `New Tab Opened`; `Anonymous Todos Toggled` | watching | — |
 

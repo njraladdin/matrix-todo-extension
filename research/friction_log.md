@@ -123,3 +123,19 @@ cleanup.
 one round; revisit when a second round produces issues.
 
 **Used later?** *(open)* Does a new session find the issues list and steps from `CLAUDE.md` without being told?
+
+## 5. Dec 4: every visual check started a browser from scratch
+
+**What we faced.** Checking the page by eye meant a fresh Playwright script that loaded the unpacked extension in
+Chromium: three throwaway probes for sign-in alone, each slow, and the community wall and Mixpanel were live from
+them. The 1.4.0 release is almost all visible changes. The founder asked for maxmemory's kind of harness, then found
+even a real Chrome too heavy and asked for Claude's own browser.
+
+**What we changed, and where:**
+
+| What | Kind | Where |
+|---|---|---|
+| A local server that serves the real page with a stub for `chrome.*` and blocks Mixpanel and Firestore (logged to `window.__log`); invented seed tasks; opened in the built-in browser pane | system | `chrome-extension/harness/` (its `README.md` says what it can't check) |
+| The 1.4.0 ticket's checks use it for the visual pieces; Chrome only for sign-in, dates and two tabs | choice | `execution/2026-12-04-wide-release.plan.md` *How to check* |
+
+**Used later?** *(open)* Does the 1.4.0 build use it, and does it catch anything a code read wouldn't?
