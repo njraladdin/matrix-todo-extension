@@ -2,7 +2,7 @@
 
 ## For the founder (updated 2026-12-04)
 
-**3 of 13 fixed and live.** The rest of the build (1.3.0) is in store review since Dec 4; it goes ✅ when Chrome approves it.
+**3 of 14 fixed and live.** The rest of the build (1.3.0) is in store review since Dec 4; it goes ✅ when Chrome approves it.
 
 ### Ticket: Sign-in, cloud backup and restore (`2026-12-04-sign-in`) · release 1.3.0
 
@@ -32,6 +32,7 @@
 | Issue | Status |
 |---|---|
 | No check before shipping catches broken builds | ⚪ not started |
+| Groups with accents or non-Latin letters break, and so does "!URGENT" in capitals (found by the usage research) | ⚪ not started |
 
 ✅ live · ⏳ in store review · 🔨 built, not live yet · 🎫 ticketed · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
 
@@ -72,6 +73,7 @@ left" and "where are we": nobody should have to hold it in their head.
 | 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | released: rules published by founder 2026-12-04 | sign-in report |
 
 | 13 | OAuth consent screen in Testing: only listed test users could sign in | — | released: in production 12-04 (founder) | `../releases.md` |
+| 14 | Task shortcuts fail silently: `#group` regex `/#([\w-]+)/` is ASCII-only (Chinese/Korean groups fail, accented names cut at the accent), the input hint `#<group_name>` gets typed with its brackets, `!urgent` is case-sensitive (`!URGENT` ignored), a number like `#2` mid-text becomes the group. 72 tasks, 41 likely people | small | open; one way to fix it, so probably **batch** | `../how_people_use_it/round1_2026-12-04_individuals.md` *Tags that don't take* |
 
 Rows 1-4, 6-8: **released?** 1.3.0 submitted 12-04 13:35, `PENDING_REVIEW` (`npm run release:status`). Move them to *Done* once it's `PUBLISHED`.
 
