@@ -34,7 +34,7 @@ Visit [getmatrixtodo.web.app](https://getmatrixtodo.web.app) to install directly
 - Add `!urgent` for priority tasks
 - Click task to complete
 - Hover to show delete button
-- Toggle "Fellow Hackers' Tasks" to share and view community tasks
+- Toggle "Share my tasks anonymously + show others'" (on by default) to share new tasks and see today's tasks from other users
 
 ## Diagram Functionality
 

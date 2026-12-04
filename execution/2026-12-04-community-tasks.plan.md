@@ -1,12 +1,22 @@
 # Community tasks: keep, fix or remove
 
 Issue `research/broken_promises/issues.md` #5 (audit `round1_2026-12-04_audit.md` §2b, §2c). Written 2026-12-04 by the
-ticket step. **Status: checked in with the founder; no ticket yet.** The item is several parts, not one broken thing,
-and the main one is his keep / fix / remove call. The ticket gets written from his answer.
+ticket step. **Status: decided and built** (report: `2026-12-04-community-tasks.report.md`).
 
 ## For the founder
 
-*(Waiting for your answer to the parts below. The email goes here once the ticket is written.)*
+**Your call (12-04):** "keep it, make it a bit more secure. let's get this done quickly". Read as option B, minimal:
+
+- Rules: anyone can read only the last 2 days of tasks (the extension shows today's).
+- The toggle says it shares: "SHARE MY TASKS ANONYMOUSLY + SHOW OTHERS'". It stays on by default, and there's no
+  one-time notice (kept quick).
+- Tasks that look private (an email address, a link or domain, password/PIN/OTP) are never shared.
+- The policy says the setting's name, that it's on by default, that only 2 days are readable, and that you read the
+  tasks for insights.
+- Mixpanel `New Tab Opened` carries `community_enabled`.
+- Folded in #9 (background script, `tabs` permission). Ships as 1.3.1 after 1.3.0 is approved.
+
+Not done: completes and deletes still don't sync (option C), and old tasks aren't deleted.
 
 ---
 

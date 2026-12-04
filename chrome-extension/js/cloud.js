@@ -160,9 +160,19 @@ export async function fetchBackup() {
     return out;
 }
 
-// --- community tasks (unchanged behaviour; whether to keep them is an open decision) ----------------------
+// --- community tasks ---------------------------------------------------------------------------------------
+// While the toggle is on, each new task is shared anonymously and today's tasks are shown to everyone.
+// The rules (firestore.rules) only let anyone read the last 2 days.
+
+// Tasks that look private are never shared: an email address, a link or domain, or a password, PIN or code.
+const PRIVATE_LOOKING = /[^\s@]+@[^\s@]+\.[a-z]{2,}|https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|dev|app|co|me|ai)\b|\b(password|passwd|passcode|pin|otp|2fa)\b/i;
+
+export function looksPrivate(text) {
+    return PRIVATE_LOOKING.test(text || '');
+}
 
 export async function addCommunityTask(task) {
+    if (looksPrivate(task.text)) return;
     try {
         await addDoc(collection(db, 'tasks'), { ...task, timestamp: serverTimestamp() });
     } catch (e) {

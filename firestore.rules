@@ -19,10 +19,11 @@ service cloud.firestore {
       }
     }
 
-    // Community tasks: anyone can read them and add one; nobody can change or delete them from the extension.
-    // The shape matches TaskManager.addTask plus the server timestamp the extension sets.
+    // Community tasks: anyone can add one, and read the ones from the last 2 days (the extension only shows today's;
+    // 2 days covers every time zone's "today"). Older tasks can't be read from outside. Nobody can change or delete
+    // them from the extension. The shape matches TaskManager.addTask plus the server timestamp the extension sets.
     match /tasks/{taskId} {
-      allow read: if true;
+      allow read: if resource.data.timestamp > request.time - duration.value(2, 'd');
       allow create: if request.resource.data.keys().hasOnly(
                          ['id', 'text', 'completed', 'category', 'group', 'timestamp'])
                     && request.resource.data.text is string

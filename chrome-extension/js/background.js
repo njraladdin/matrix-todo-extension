@@ -1,133 +1,31 @@
-chrome.runtime.onInstalled.addListener(() => {
-    // Create parent menus for each category
-    chrome.contextMenus.create({
-        id: "notesCategory",
-        title: "Notes",
-        contexts: ["page"]
-    });
-    
-    chrome.contextMenus.create({
-        id: "documentsCategory",
-        title: "Documents",
-        contexts: ["page"]
-    });
-    
-    chrome.contextMenus.create({
-        id: "diagramsCategory",
-        title: "Diagrams",
-        contexts: ["page"]
-    });
-    
-    // Add items under each category
-    chrome.contextMenus.create({
-        id: "addMatrixNote",
-        parentId: "notesCategory",
-        title: "Add Matrix Note",
-        contexts: ["page"]
-    });
-    
-    chrome.contextMenus.create({
-        id: "addMatrixDocument",
-        parentId: "documentsCategory", 
-        title: "Add Matrix Document",
-        contexts: ["page"]
-    });
-    
-    chrome.contextMenus.create({
-        id: "addDiagramNode",
-        parentId: "diagramsCategory",
-        title: "Add Block",
-        contexts: ["page"]
-    });
-    
-    chrome.contextMenus.create({
-        id: "addDashedNode",
-        parentId: "diagramsCategory",
-        title: "Add Dashed Block",
-        contexts: ["page"]
-    });
-});
+// --- Right-click menu on the new tab page ----------------------------------------------------------------------
+// The menu only shows on the extension's own new tab page (documentUrlPatterns), so no `tabs` permission is needed
+// to hide it elsewhere. Each item sends its action to that tab; matrix-todo.js handles it.
+const MENU = [
+    { id: 'notesCategory', title: 'Notes' },
+    { id: 'addNote', parentId: 'notesCategory', title: 'Add Matrix Note' },
+    { id: 'documentsCategory', title: 'Documents' },
+    { id: 'addDocument', parentId: 'documentsCategory', title: 'Add Matrix Document' },
+    { id: 'diagramsCategory', title: 'Diagrams' },
+    { id: 'addDiagramBlock', parentId: 'diagramsCategory', title: 'Add Block' },
+    { id: 'addDashedBlock', parentId: 'diagramsCategory', title: 'Add Dashed Block' }
+];
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete') {
-        const isNewTab = tab.url === 'chrome://newtab/' || tab.pendingUrl === 'chrome://newtab/';
-        
-        // Update visibility for all categories and their items
-        chrome.contextMenus.update("notesCategory", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("documentsCategory", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("diagramsCategory", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("addMatrixNote", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("addMatrixDocument", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("addDiagramNode", {
-            visible: isNewTab
-        });
-        
-        chrome.contextMenus.update("addDashedNode", {
-            visible: isNewTab
-        });
-    }
-});
-
-chrome.tabs.onActivated.addListener(async (activeInfo) => {
-    const tab = await chrome.tabs.get(activeInfo.tabId);
-    const isNewTab = tab.url === 'chrome://newtab/' || tab.pendingUrl === 'chrome://newtab/';
-    
-    // Update visibility for all categories and their items
-    chrome.contextMenus.update("notesCategory", {
-        visible: isNewTab
+function createMenu() {
+    const newTabPage = chrome.runtime.getURL('html/matrix-todo.html') + '*';
+    chrome.contextMenus.removeAll(() => {
+        for (const item of MENU) {
+            chrome.contextMenus.create({ ...item, contexts: ['page'], documentUrlPatterns: [newTabPage] });
+        }
     });
-    
-    chrome.contextMenus.update("documentsCategory", {
-        visible: isNewTab
-    });
-    
-    chrome.contextMenus.update("diagramsCategory", {
-        visible: isNewTab
-    });
-    
-    chrome.contextMenus.update("addMatrixNote", {
-        visible: isNewTab
-    });
-    
-    chrome.contextMenus.update("addMatrixDocument", {
-        visible: isNewTab
-    });
-    
-    chrome.contextMenus.update("addDiagramNode", {
-        visible: isNewTab
-    });
-    
-    chrome.contextMenus.update("addDashedNode", {
-        visible: isNewTab
-    });
-});
+}
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-    if (info.menuItemId === "addMatrixNote") {
-        chrome.tabs.sendMessage(tab.id, { action: "addNote" });
-    } else if (info.menuItemId === "addMatrixDocument") {
-        chrome.tabs.sendMessage(tab.id, { action: "addDocument" });
-    } else if (info.menuItemId === "addDiagramNode") {
-        chrome.tabs.sendMessage(tab.id, { action: "addDiagramNode" });
-    } else if (info.menuItemId === "addDashedNode") {
-        chrome.tabs.sendMessage(tab.id, { action: "addDashedNode" });
+    if (tab && tab.id !== undefined && MENU.some((m) => m.id === info.menuItemId && m.parentId)) {
+        chrome.tabs.sendMessage(tab.id, { action: info.menuItemId });
     }
-}); 
+});
+
 // --- Mixpanel: install and update events ---------------------------------------------------------------------
 // The new tab page tracks everything else (js/mixpanel.js). Installs and updates happen before any new tab opens,
 // so they're sent from here, with the same device id the page reads from chrome.storage.local.
@@ -168,6 +66,7 @@ async function trackFromBackground(eventName, properties = {}) {
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
+    createMenu();
     if (details.reason === 'install') {
         trackFromBackground('Extension Installed');
     } else if (details.reason === 'update') {

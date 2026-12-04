@@ -72,7 +72,8 @@ class MatrixTodo {
         trackEvent('New Tab Opened', {
             first_open: isFirstOpen(),
             task_count: allTasks.length,
-            open_task_count: allTasks.filter(t => !t.completed).length
+            open_task_count: allTasks.filter(t => !t.completed).length,
+            community_enabled: loadData('globalTodosEnabled', true) !== false
         });
 
         this.currentCategory = 'normal';
