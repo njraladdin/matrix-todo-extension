@@ -2,20 +2,21 @@
 
 ## For the founder (updated 2026-12-04)
 
-**0 of 11 fixed and live.**
+**0 of 12 fixed and live.** Built today, waiting on your test and a store upload.
 
 | Issue | Status |
 |---|---|
-| Google sign-in doesn't work | 🎫 ticketed |
-| Leftover test code runs on every new tab | 🎫 ticketed |
-| Signed-in email shown unsafely | 🎫 ticketed |
-| Restoring from the cloud never brings data back | 🎫 ticketed |
-| Two open new tabs overwrite each other's changes | 🎫 ticketed |
-| Usage tracking not released yet | 🎫 ticketed |
-| Privacy policy says no data leaves the device | 🎫 ticketed |
-| Matrix background never shows | 🧺 small fix, queued |
-| Background script is messy, asks for an extra permission | 🧺 small fix, queued |
+| Google sign-in doesn't work | 🔨 built, needs your sign-in test |
+| Restoring from the cloud never brings data back | 🔨 built, needs your test |
+| Two open new tabs overwrite each other's changes | 🔨 built |
+| Leftover test code runs on every new tab | 🔨 built |
+| Signed-in email shown unsafely | 🔨 built |
+| Usage tracking not released yet | 🔨 built |
+| Matrix background never shows | 🔨 built |
+| Cloud database open to anyone (read and write) | ❓ new rules written, you publish them |
+| Privacy policy says no data leaves the device | ❓ draft written, you edit and publish |
 | Community tasks: keep, fix or remove? | ❓ needs your call |
+| Background script is messy, asks for an extra permission | 🧺 small fix, queued |
 | No check before shipping catches broken builds | ⚪ not started |
 
 ✅ live · 🔨 built, not live yet · 🎫 ticketed · 🧺 small fix, queued · ❓ needs your call · ⚪ not started
@@ -42,17 +43,18 @@ left" and "where are we": nobody should have to hold it in their head.
 
 | # | Issue | Size | State | Where |
 |---|---|---|---|---|
-| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | ticketed: `execution/2026-12-04-sign-in.plan.md` (decided 12-04: Chrome only; ready to build with founder) | `broken_promises/round1_2026-12-04_audit.md` §1 |
-| 2 | Matrix rain background never loads (wrong script path) | 1 line | batch | §2a |
-| 3 | Test Firestore queries + debug logging run on every new tab | small | in #1's ticket (goes with `sandbox.js`) | §3 |
-| 4 | Signed-in email inserted with `innerHTML` | 1 line | in #1's ticket (same modal code) | §3 |
+| 1 | Google sign-in always fails (Firebase in a sandbox page: no storage, no popups) | 1-2 days | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); real sign-in untested until founder adds the store key | `broken_promises/round1_2026-12-04_audit.md` §1 |
+| 2 | Matrix rain background never loads (wrong script path) | 1 line | built `02d0e93` (folded into sign-in build) | §2a |
+| 3 | Test Firestore queries + debug logging run on every new tab | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
+| 4 | Signed-in email inserted with `innerHTML` | 1 line | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §3 |
 | 5 | Community tasks: keep, fix (sync completes/deletes) or remove? They show users' to-dos to strangers | — | decide | §2b, §2c |
-| 6 | Cloud import doesn't refresh the screen; also restore reads a different place than backup writes, so it always finds nothing | small | in #1's ticket | §2d |
-| 7 | Two open new tabs overwrite each other's data locally, for every user (not only a cloud problem); cloud backup is one 1 MB doc per user | — | in #1's ticket (founder, 12-04) | §2e |
-| 8 | Mixpanel tracking committed but not released; missing pieces (storage permission, install events, dead link) | small | ships with #1 (founder, 12-04); check the missing pieces in that build | §3 |
+| 6 | Cloud import doesn't refresh the screen; also restore reads a different place than backup writes, so it always finds nothing | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) | §2d |
+| 7 | Two open new tabs overwrite each other's data locally, for every user (not only a cloud problem); cloud backup is one 1 MB doc per user | — | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`); typing during another tab's change untested | §2e |
+| 8 | Mixpanel tracking committed but not released; missing pieces (storage permission, install events, dead link) | small | built `02d0e93` (sign-in report: `execution/2026-12-04-sign-in.report.md`) (storage permission, install/update events, dead link fixed) | §3 |
 | 9 | `background.js` copy-paste, `tabs` permission only for menu visibility | small | batch | §3 |
-| 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | in #1's ticket: builder drafts, founder edits (12-04) | `execution/2026-12-04-sign-in.plan.md` |
+| 10 | Privacy policy (getmatrixtodo.web.app, March 2024) says no data leaves the device and no analytics; community tasks, sign-in and Mixpanel contradict it | — | draft in `../matrix-todo-landing-page/public/privacy-policy.html` (uncommitted, `FOUNDER:` comments); founder edits + deploys | `execution/2026-12-04-sign-in.plan.md` |
 | 11 | Same failure twice (#1, #2): a feature shipped without checking the released build. A small smoke script (load extension, fail on console errors/404s) would catch it | small | open | `execution/2026-12-04-sign-in.plan.md` *Has this happened before?* |
+| 12 | Firestore rules are `allow read, write: if true` on everything since 2024-11-04: anyone can read or wipe backups and community tasks | small | `firestore.rules` written in `02d0e93`; founder publishes in console (release gate for sign-in) | sign-in report |
 
 ## Done
 
