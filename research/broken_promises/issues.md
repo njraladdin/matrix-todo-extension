@@ -1,8 +1,8 @@
 # Issues: the one list of what's broken
 
-## For the founder (updated 2026-12-04)
+## For the founder (updated 2026-12-05)
 
-**3 of 14 fixed and live.** The rest of the build (1.3.0) is in store review since Dec 4; it goes ✅ when Chrome approves it.
+**11 of 14 fixed and live** (1.3.0 published, Dec 5). The rest ride in 1.5.0, in store review since Dec 5.
 
 ### Ticket: Sign-in, cloud backup and restore (`2026-12-04-sign-in`) · release 1.3.0
 
@@ -11,27 +11,27 @@
 | Cloud database open to anyone (read and write) | ✅ fixed: new rules published by you |
 | Privacy policy says no data leaves the device | ✅ fixed: new policy live |
 | Google sign-in blocked for anyone but test users | ✅ fixed: consent screen in production |
-| Google sign-in doesn't work | ⏳ in store review, tested by you |
-| Restoring from the cloud never brings data back | ⏳ in store review (backup confirmed; restore not tried by hand) |
-| Two open new tabs overwrite each other's changes | ⏳ in store review, tested by you |
-| Leftover test code runs on every new tab | ⏳ in store review |
-| Signed-in email shown unsafely | ⏳ in store review |
-| Usage tracking not released yet | ⏳ in store review |
-| Matrix background never shows (moved in from small fixes) | ⏳ in store review |
+| Google sign-in doesn't work | ✅ live (1.3.0), tested by you |
+| Restoring from the cloud never brings data back | ✅ live (1.3.0; restore not tried by hand) |
+| Two open new tabs overwrite each other's changes | ✅ live (1.3.0), tested by you |
+| Leftover test code runs on every new tab | ✅ live (1.3.0) |
+| Signed-in email shown unsafely | ✅ live (1.3.0) |
+| Usage tracking not released yet | ✅ live (1.3.0) |
+| Matrix background never shows (moved in from small fixes) | ✅ live (1.3.0) |
 
 ### Ticket: Keep community tasks, made safer (`2026-12-04-community-tasks`) · release 1.3.1
 
 | Issue | Status |
 |---|---|
 | Anyone can download two years of community tasks | ✅ fixed: rules live (found live 12-04, ruleset updated 14:07 UTC) |
-| Toggle says "show" but also shares your tasks; policy wording off | 🔨 built, rides in 1.4.0 (policy wording live 12-04) |
-| Background script is messy, asks for an extra permission (moved in from small fixes) | 🔨 built |
+| Toggle says "show" but also shares your tasks; policy wording off | ⏳ in store review (1.5.0; policy wording live 12-04) |
+| Background script is messy, asks for an extra permission (moved in from small fixes) | ⏳ in store review (1.5.0) |
 
 ### Ticket: Wide release (`2026-12-04-wide-release`) · release 1.4.0
 
 | Issue | Status |
 |---|---|
-| Groups with accents or non-Latin letters break, and so does "!URGENT" in capitals (found by the usage research) | 🔨 built, packaged; waits for 1.3.0's review to end |
+| Groups with accents or non-Latin letters break, and so does "!URGENT" in capitals (found by the usage research) | ⏳ in store review (1.5.0, which includes 1.4.0) |
 
 ### Not ticketed yet
 
@@ -80,7 +80,7 @@ left" and "where are we": nobody should have to hold it in their head.
 | 13 | OAuth consent screen in Testing: only listed test users could sign in | — | released: in production 12-04 (founder) | `../releases.md` |
 | 14 | Task shortcuts fail silently: `#group` regex `/#([\w-]+)/` is ASCII-only (Chinese/Korean groups fail, accented names cut at the accent), the input hint `#<group_name>` gets typed with its brackets, `!urgent` is case-sensitive (`!URGENT` ignored), a number like `#2` mid-text becomes the group. 72 tasks, 41 likely people | small | built in 1.4.0 (piece A of `../../execution/built/2026-12-04-wide-release.plan.md`; report beside it) | `../how_people_use_it/round1_2026-12-04_individuals.md` *Tags that don't take* |
 
-Rows 1-4, 6-8: **released?** 1.3.0 submitted 12-04 13:35, `PENDING_REVIEW` (`npm run release:status`). Move them to *Done* once it's `PUBLISHED`.
+Rows 1-4, 6-8: released, 1.3.0 `PUBLISHED` at 100% (seen 12-05 07:16). 1.4.0 never uploaded; 1.5.0 (contains it) submitted 12-05, `PENDING_REVIEW`.
 
 ## Done
 
